@@ -1,0 +1,35 @@
+{
+  "documentType": "nda",
+  "overallRisk": "HIGH",
+  "clauses": [
+    {
+      "id": "clause-1",
+      "name": "Confidential Information Definition",
+      "section": "Section 1(a)",
+      "originalText": "\"Confidential Information\" means ALL information disclosed by Disclosing Party to Receiving Party in any form or medium.",
+      "category": "confidentiality",
+      "riskLevel": "CRITICAL",
+      "explanation": "This definition covers ALL information without any exclusions. Market-standard NDAs include at least four carve-outs: publicly available information, independently developed work, information received from third parties without restriction, and information already known to the receiving party.",
+      "impact": "The receiving party would be bound to treat publicly available information, independently developed work, and previously known information as confidential, creating unlimited scope and potential breach exposure for routine business activities.",
+      "benchmark": "Market standard: 'Confidential Information means any non-public information disclosed by either party that is either (a) marked as confidential, or (b) by its nature would reasonably be considered confidential.' Followed by explicit exclusions.",
+      "redline": {
+        "suggestedText": "\"Confidential Information\" means any non-public information disclosed by Disclosing Party to Receiving Party that is either (a) marked as \"Confidential\" at the time of disclosure, or (b) if disclosed orally, identified as confidential at the time of disclosure and confirmed in writing within thirty (30) days. Confidential Information does not include information that: (i) is or becomes publicly available through no fault of the Receiving Party; (ii) was already known to the Receiving Party prior to disclosure; (iii) is independently developed by the Receiving Party without use of or reference to the Confidential Information; or (iv) is received from a third party without restriction on disclosure.",
+        "rationale": "Adds standard marking requirements and four market-standard exclusions that protect the Receiving Party from unlimited scope while still protecting genuinely confidential information.",
+        "negotiationNote": "This is a standard request. Fortune 500 companies routinely accept these exclusions. The counterparty may push back on the marking requirement for oral disclosures — 30-day confirmation window is the market compromise."
+      }
+    },
+    {
+      "id": "clause-2",
+      "name": "Obligations of Receiving Party",
+      "section": "Section 2",
+      "originalText": "The Receiving Party shall hold and maintain the Confidential Information in strict confidence using the same degree of care as it uses to protect its own confidential information, but in no event less than reasonable care.",
+      "category": "obligations",
+      "riskLevel": "LOW",
+      "explanation": "Standard obligation clause with 'reasonable care' floor, consistent with market practice.",
+      "impact": "Minimal risk. This is a well-drafted obligation clause.",
+      "benchmark": "Consistent with market standard.",
+      "redline": null
+    }
+  ],
+  "summary": "This NDA presents HIGH overall risk primarily due to an overly broad Confidential Information definition (Section 1(a)) that lacks standard exclusions, creating unlimited scope. The obligations clause (Section 2) is well-drafted and consistent with market standard. Recommended negotiation strategy: Lead with the Confidential Information definition — the suggested redline adds market-standard exclusions that the counterparty should accept without significant pushback. Monitor for any response that tries to remove the independent development exclusion, as this is the most commonly contested carve-out."
+}
