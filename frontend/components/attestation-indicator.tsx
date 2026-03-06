@@ -2,6 +2,33 @@
 
 import type { AttestationInfo } from "@/lib/types/attestation";
 
+function downloadAttestationEvidence(attestation: AttestationInfo): void {
+  const evidence = {
+    tool: "ClearContract",
+    attestationType: "Intel TDX (DCAP)",
+    teeType: attestation.teeType,
+    tcbStatus: attestation.tcbStatus,
+    modelHashPrefix: attestation.modelHashPrefix,
+    verifiedAt: attestation.verifiedAt,
+    policyName: attestation.policyName,
+    dataLifecycle: {
+      parsing: "Client-side only (browser memory)",
+      transit: "aTLS (TLS 1.3 + TDX attestation + EKM binding)",
+      processing: "Inside Intel TDX TEE (hardware-isolated RAM)",
+      retention: "Zero — TEE memory cleared after session",
+    },
+    complianceStatement:
+      "This attestation evidence demonstrates that documents were processed inside an Intel TDX Trusted Execution Environment. Plaintext existed only in the attorney's browser and inside the verified TEE. No third party — including the platform operator — had access to document content.",
+  };
+  const blob = new Blob([JSON.stringify(evidence, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `clearcontract-attestation-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
 interface AttestationIndicatorProps {
   attestation: AttestationInfo;
   onRetry?: () => void;
@@ -15,8 +42,8 @@ export function AttestationIndicator({
 
   if (status === "connecting") {
     return (
-      <div className="flex items-center gap-2 text-sm text-gray-500">
-        <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-gray-300 border-t-gray-600" />
+      <div role="status" aria-live="polite" className="flex items-center gap-2 text-sm text-gray-500">
+        <span aria-hidden="true" className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-gray-300 border-t-gray-600" />
         <span>Verifying enclave...</span>
       </div>
     );
@@ -24,8 +51,9 @@ export function AttestationIndicator({
 
   if (status === "verified") {
     return (
-      <div className="group relative flex items-center gap-2 text-sm text-green-700">
+      <div role="status" aria-live="polite" className="group relative flex items-center gap-2 text-sm text-green-700">
         <svg
+          aria-hidden="true"
           className="h-4 w-4"
           fill="none"
           viewBox="0 0 24 24"
@@ -42,43 +70,14 @@ export function AttestationIndicator({
 
         {/* Export attestation evidence for compliance (NFR-C1) */}
         <button
-          onClick={() => {
-            const evidence = {
-              tool: "ClearContract",
-              attestationType: "Intel TDX (DCAP)",
-              teeType: attestation.teeType,
-              tcbStatus: attestation.tcbStatus,
-              modelHashPrefix: attestation.modelHashPrefix,
-              verifiedAt: attestation.verifiedAt,
-              policyName: attestation.policyName,
-              dataLifecycle: {
-                parsing: "Client-side only (browser memory)",
-                transit:
-                  "aTLS (TLS 1.3 + TDX attestation + EKM binding)",
-                processing:
-                  "Inside Intel TDX TEE (hardware-isolated RAM)",
-                retention: "Zero — TEE memory cleared after session",
-              },
-              complianceStatement:
-                "This attestation evidence demonstrates that documents were processed inside an Intel TDX Trusted Execution Environment. Plaintext existed only in the attorney's browser and inside the verified TEE. No third party — including the platform operator — had access to document content.",
-            };
-            const blob = new Blob([JSON.stringify(evidence, null, 2)], {
-              type: "application/json",
-            });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.href = url;
-            a.download = `clearcontract-attestation-${new Date().toISOString().slice(0, 10)}.json`;
-            a.click();
-            URL.revokeObjectURL(url);
-          }}
+          onClick={() => downloadAttestationEvidence(attestation)}
           className="ml-2 text-xs underline hover:text-green-900"
         >
           Export Evidence
         </button>
 
         {/* Hover tooltip showing TEE details (FR6) */}
-        <div className="absolute left-0 top-full z-50 mt-2 hidden w-64 rounded-md border border-gray-200 bg-white p-3 text-xs text-gray-600 shadow-lg group-hover:block">
+        <div role="tooltip" className="absolute left-0 top-full z-50 mt-2 hidden w-64 rounded-md border border-gray-200 bg-white p-3 text-xs text-gray-600 shadow-lg group-hover:block">
           <div className="space-y-1">
             <div>
               <span className="font-medium">TEE Type:</span>{" "}
@@ -112,8 +111,9 @@ export function AttestationIndicator({
 
   if (status === "failed") {
     return (
-      <div className="flex items-center gap-2 text-sm text-red-700">
+      <div role="status" aria-live="polite" className="flex items-center gap-2 text-sm text-red-700">
         <svg
+          aria-hidden="true"
           className="h-4 w-4"
           fill="none"
           viewBox="0 0 24 24"
