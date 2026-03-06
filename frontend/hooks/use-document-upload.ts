@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import type { ParsedDocument } from "@/lib/types/document";
 import { parseDocument, DocumentParseError } from "@/lib/document-parser";
 
@@ -25,6 +25,16 @@ export function useDocumentUpload(isVerified: boolean): UseDocumentUploadReturn 
   const [state, setState] = useState<UploadState>(isVerified ? "ready" : "disabled");
   const [document, setDocument] = useState<ParsedDocument | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (isVerified && state === "disabled") {
+      setState("ready");
+    } else if (!isVerified && state !== "parsing" && state !== "disabled") {
+      setState("disabled");
+      setDocument(null);
+      setError(null);
+    }
+  }, [isVerified, state]);
 
   const handleFile = useCallback(
     async (file: File) => {
@@ -55,9 +65,5 @@ export function useDocumentUpload(isVerified: boolean): UseDocumentUploadReturn 
     setState(isVerified ? "ready" : "disabled");
   }, [isVerified]);
 
-  // Keep state in sync with attestation verification.
-  // If verification is lost mid-flow (except during active parsing), force disabled.
-  const effectiveState = !isVerified && state !== "parsing" ? "disabled" : state;
-
-  return { state: effectiveState, document, error, handleFile, reset };
+  return { state, document, error, handleFile, reset };
 }
