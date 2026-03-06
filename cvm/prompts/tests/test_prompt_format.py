@@ -1,25 +1,19 @@
 """Test that the system prompt and example outputs are well-formed."""
 
 import json
-import sys
 from pathlib import Path
 
 import pytest
 
-# Add the prompts directory to sys.path so legal_analysis is importable
-sys.path.insert(0, str(Path(__file__).parent.parent))
+from prompts.legal_analysis import build_system_prompt, build_user_prompt
 
 
 def test_system_prompt_is_not_empty():
-    from legal_analysis import build_system_prompt
-
     prompt = build_system_prompt()
     assert len(prompt) > 1000, "System prompt should be substantial"
 
 
 def test_system_prompt_contains_required_sections():
-    from legal_analysis import build_system_prompt
-
     prompt = build_system_prompt()
     assert "Document Type Detection" in prompt
     assert "Clause Extraction" in prompt
@@ -31,8 +25,6 @@ def test_system_prompt_contains_required_sections():
 
 
 def test_system_prompt_contains_benchmarks():
-    from legal_analysis import build_system_prompt
-
     prompt = build_system_prompt()
     assert "confidential_information_definition" in prompt
     assert "non_compete" in prompt
@@ -40,8 +32,6 @@ def test_system_prompt_contains_benchmarks():
 
 
 def test_user_prompt_wraps_document():
-    from legal_analysis import build_user_prompt
-
     text = "This is a test document."
     prompt = build_user_prompt(text)
     assert "<document>" in prompt
@@ -50,8 +40,6 @@ def test_user_prompt_wraps_document():
 
 
 def test_user_prompt_with_override():
-    from legal_analysis import build_user_prompt
-
     text = "This is a test document."
     prompt = build_user_prompt(text, document_type_override="commercial_lease")
     assert "commercial_lease" in prompt

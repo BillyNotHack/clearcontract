@@ -13,9 +13,12 @@ from pathlib import Path
 
 def load_benchmarks() -> dict:
     """Load clause benchmark database from the CVM image."""
-    benchmarks_path = (
-        Path(__file__).parent.parent / "clause-benchmarks" / "clause_benchmarks.json"
-    )
+    benchmarks_path = Path(__file__).parent.parent / "clause-benchmarks" / "clause_benchmarks.json"
+    if not benchmarks_path.exists():
+        raise FileNotFoundError(
+            f"Clause benchmarks not found at {benchmarks_path}. "
+            "Ensure the clause-benchmarks directory is present in the CVM image."
+        )
     with open(benchmarks_path) as f:
         return json.load(f)
 
@@ -39,6 +42,8 @@ def build_system_prompt(benchmarks: dict | None = None) -> str:
     # Serialize benchmarks for injection into the prompt
     benchmarks_json = json.dumps(benchmarks, indent=2)
 
+    # Note: The AnalysisResult TypeScript type includes an 'analyzedAt' field.
+    # This is set by the pipeline (not the model) when the analysis completes.
     return f"""You are ClearContract, a legal document analysis engine. You analyze contracts \
 and produce structured risk assessments.
 
