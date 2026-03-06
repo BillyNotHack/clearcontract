@@ -4,12 +4,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Umbra is Concrete Security's Confidential AI platform—a production system that routes sensitive documents into trusted execution environments (TEEs) for processing. It combines a Next.js frontend, Python backend services running in Confidential Virtual Machines (CVMs) on Phala Cloud, and a monitoring stack.
+ClearContract is a Confidential AI platform—a production system that routes sensitive documents into trusted execution environments (TEEs) for processing. It combines a Next.js frontend, Python backend services running in Confidential Virtual Machines (CVMs) on Phala Cloud, and a monitoring stack.
 
 ## Repository Structure
 
 ```
-umbra/
+clearcontract/
 ├── frontend/          # Next.js 16 app (React 19, TypeScript, Tailwind, shadcn/ui)
 ├── cvm/               # Confidential VM services (Python/FastAPI)
 │   ├── attestation-service/   # TDX attestation (FastAPI + dstack_sdk)

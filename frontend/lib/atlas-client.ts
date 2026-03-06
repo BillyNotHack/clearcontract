@@ -563,7 +563,7 @@ export function getImageUrl(image: string, digest?: string): string | null {
 }
 
 /** GitHub repository URL for the project */
-export const GITHUB_REPO_URL = "https://github.com/concrete-security/umbra"
+export const GITHUB_REPO_URL = "https://github.com/BillyNotHack/clearcontract"
 
 /** URL for the docker-compose.yml in the repository */
 export const DOCKER_COMPOSE_URL = `${GITHUB_REPO_URL}/blob/main/cvm/docker-compose.yml`

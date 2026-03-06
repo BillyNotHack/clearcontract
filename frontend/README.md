@@ -1,13 +1,13 @@
-# Umbra — Confidential AI Frontend
+# ClearContract — Confidential AI Frontend
 
-Umbra is Concrete Security's marketing site and secure workspace for routing sensitive documents into a trusted execution environment (TEE). This repository contains the entire Next.js 15 application, Supabase-backed authentication, the waitlist/admin console, API routes, PDF tooling, and the Playwright/Vitest test suites.
+ClearContract is a secure workspace for routing sensitive documents into a trusted execution environment (TEE). This repository contains the entire Next.js 15 application, Supabase-backed authentication, API routes, PDF tooling, and the Playwright/Vitest test suites.
 
 ## Application surfaces
 
 ### Landing page (`app/page.tsx`)
 - Hero prompt + attachment form stores the initial context in `sessionStorage` so the confidential workspace can replay it.
 - Trust badges and the security flow diagram highlight platform credibility.
-- Waitlist CTA and floating `FeedbackButton` submit through `/api/waitlist` and `/api/feedback`, reusing the same anti-bot protections as the auth surface.
+- Floating `FeedbackButton` submits through `/api/feedback`, reusing the same anti-bot protections as the auth surface.
 
 ### Team page (`app/team/page.tsx`)
 - Displays the team members and advisory board with links to LinkedIn profiles.
@@ -19,20 +19,18 @@ Umbra is Concrete Security's marketing site and secure workspace for routing sen
 - The UI blocks prompts until RA-TLS connection is established and attestation verification succeeds, showing TEE type and TCB status.
 - Optional guest throttling (`NEXT_PUBLIC_CONFIDENTIAL_ENABLE_GUEST_LIMITS`) limits anonymous visitors to a single session before requiring Supabase auth.
 
-### Authentication & waitlist flows
-- `/sign-in` renders the Supabase email/password form plus a waitlist request form that hits the same `/api/waitlist` endpoint.
-- `/admin/waitlist` allows admins to filter, annotate, and activate requests. Activation generates Supabase magic links, records invite metadata, and dispatches branded emails via Resend. Roles are granted automatically only after recipients verify their email.
+### Authentication flows
+- `/sign-in` renders the Supabase email/password form.
 - `middleware.ts` and `SupabaseAuthListener` keep SSR and client state aligned so protected routes know when a user signs in or out.
 
 ### API routes & helpers
 - `/api/chat/completions` proxies OpenAI-compatible streaming requests to the configured provider while enforcing HTTPS/loopback hosts.
-- `/api/waitlist`, `/api/feedback`, and `/api/form-token` provide intake and signed form tokens with strict origin/content-type checks, rate limiting, and signed HMAC tokens.
-- `/api/admin/waitlist/*` exposes admin-only CRUD + activation flows using the Supabase service-role client.
+- `/api/feedback` and `/api/form-token` provide intake and signed form tokens with strict origin/content-type checks, rate limiting, and signed HMAC tokens.
 
 ## Stack & tooling
 - Next.js 15 (app router) + React 19, TypeScript strict mode, and the `"@/*"` path alias.
 - Tailwind 3.4 + Radix/shadcn UI + `geist`. Theme tokens live in `styles/globals.css`.
-- Supabase (`@supabase/ssr` + `@supabase/supabase-js`) for auth, waitlist storage, and magic links.
+- Supabase (`@supabase/ssr` + `@supabase/supabase-js`) for auth and magic links.
 - PDF ingestion powered by pdf.js assets checked in under `public/pdfjs` with a dedicated worker in `workers/pdf.worker.ts`.
 - Email delivery through Resend with HTML/text templates in `lib/email/templates/`.
 - Tooling: pnpm 10.15.1, Vitest, Playwright, and `next lint`.
@@ -44,11 +42,11 @@ Umbra is Concrete Security's marketing site and secure workspace for routing sen
 | `app/` | Route tree for marketing pages, confidential workspace, auth, admin console, and all API handlers. |
 | `components/` | Shared UI primitives (`feedback-button`, `markdown`, `chunk-recovery`, `supabase-auth-listener`, etc.). |
 | `hooks/` | Reusable hooks (currently `use-form-token`). |
-| `lib/` | Supabase helpers, chat proxy logic, RA-TLS client wrapper, email templates, security helpers, waitlist types, and the Umbra system prompt. |
+| `lib/` | Supabase helpers, chat proxy logic, RA-TLS client wrapper, email templates, security helpers, and the ClearContract system prompt. |
 | `ratls-wasm/` | Local copy of the RA-TLS WASM package (gitignored, copied from `../ratls/wasm/pkg` during build). |
 | `public/` | Static assets (logos, pdf.js distribution, testimonial portraits). |
 | `scripts/` | Tooling helpers for local experiments and diagnostics. |
-| `supabase/` | SQL schema for `waitlist_requests`, indexes, enums, and policies. |
+| `supabase/` | SQL schema, indexes, enums, and policies. |
 | `tests/` | `tests/unit` (Vitest suites) and `tests/e2e` (Playwright). |
 | `workers/` | Standalone workers (pdf.js worker). |
 | `Makefile` | Helper targets for install/dev/test/build workflows. |
@@ -70,7 +68,7 @@ Fill in the variables below. Generate a strong `FORM_TOKEN_SECRET`, e.g. `openss
 ### 3. Supabase setup
 1. Create a Supabase project and add `http://localhost:3000/auth/callback` plus the production domain to **Authentication → URL Configuration**.
 2. Record `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` in `.env.local`.
-3. Run `supabase/schema.sql` (SQL editor or `psql`) to create the `waitlist_requests` table, enum, indexes, and RLS policy.
+3. Run `supabase/schema.sql` (SQL editor or `psql`) to create the database schema, indexes, and RLS policies.
 4. Seed at least one admin user and tag it with the `admin` role:
    ```sql
    update auth.users
@@ -108,9 +106,9 @@ pnpm build && pnpm start
 | --- | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL` | ✅ | Supabase project URL shared by browser, server components, and service-role clients. |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | ✅ | Public anon key for Supabase auth. |
-| `SUPABASE_SERVICE_ROLE_KEY` | ✅ | Needed by server routes (`/api/waitlist`, `/api/admin/*`). Keep it server-side only. |
+| `SUPABASE_SERVICE_ROLE_KEY` | ✅ | Needed by server routes (`/api/admin/*`). Keep it server-side only. |
 | `NEXT_PUBLIC_APP_URL` | Recommended | Canonical origin used for CSRF enforcement (`lib/security/origin.ts`) and activation links. |
-| `FORM_TOKEN_SECRET` | ✅ | HMAC key for signed form tokens (waitlist + feedback). Required for `/api/form-token`. |
+| `FORM_TOKEN_SECRET` | ✅ | HMAC key for signed form tokens (feedback). Required for `/api/form-token`. |
 
 ### Confidential provider defaults
 | Name | Required | Description |
@@ -144,11 +142,10 @@ pnpm build && pnpm start
 - Supabase clients (`lib/supabase/client.ts`, `server.ts`, `route-handler.ts`, `service-role.ts`) centralize initialization and fail early when envs are missing.
 - `middleware.ts` refreshes Supabase sessions for every request and applies the shared security headers defined in `next.config.mjs`.
 - `SupabaseAuthListener` posts auth state changes back to `/auth/callback` so server components and middleware stay in sync.
-- Admin APIs (`app/api/admin/waitlist/*`) call `requireAdminUser` from `lib/auth.ts` and reject requests that lack the `admin` role in `app_metadata`.
-- Waitlist forms rely on `useFormToken` + honeypot fields. Tokens expire in 10 minutes (`lib/security/form-token.ts`).
+- Form tokens rely on `useFormToken` + honeypot fields. Tokens expire in 10 minutes (`lib/security/form-token.ts`).
 
 ## Confidential provider, chat, and RA-TLS
-- `lib/confidential-chat.ts` normalizes provider URLs, forces HTTPS/loopback hosts, injects the Umbra system prompt, and streams SSE responses. Accepts an optional `fetchImpl` parameter for custom fetch implementations (e.g., RA-TLS fetch).
+- `lib/confidential-chat.ts` normalizes provider URLs, forces HTTPS/loopback hosts, injects the ClearContract system prompt, and streams SSE responses. Accepts an optional `fetchImpl` parameter for custom fetch implementations (e.g., RA-TLS fetch).
 - Provider metadata lives entirely in the browser (`localStorage` key `confidential-provider-settings-v1`, `sessionStorage` key `confidential-provider-token`). Clearing storage resets them.
 - `app/confidential-ai/page.tsx` supports reasoning streams (`reasoning_effort`), cache salts, per-message reasoning accordions, and a hex “cipher preview” before sending content.
 - Attachments (≤100 MB) are appended to the message content before dispatch, and PDFs are converted to text with pdf.js (loaded from `/pdfjs/*`).
@@ -176,16 +173,15 @@ The RA-TLS (Remote Attestation TLS) flow provides cryptographically verified con
 
 4. **Security**: The proxy enforces an allowlist (`RATLS_PROXY_ALLOWLIST`) to prevent SSRF. All targets must be explicitly authorized.
 
-## Email, waitlist, and feedback flows
-- `/api/waitlist` and `/api/feedback` sanitize payloads, enforce same-origin requests, validate emails, rate limit by IP, and require signed form tokens.
-- `/api/admin/waitlist/[id]/activate` generates Supabase magic links, enriches user metadata with `member` roles, and sends HTML/text emails via `lib/email/templates/waitlist-activation.ts`.
+## Email and feedback flows
+- `/api/feedback` sanitizes payloads, enforces same-origin requests, validates emails, rate limits by IP, and requires signed form tokens.
 - Feedback submissions require `RESEND_TO_EMAIL_FEEDBACK` and fan out to both HTML + plaintext bodies for audit trail purposes.
 
 ## Security posture highlights
 - CSP, Referrer Policy, HSTS (prod), Permissions Policy, and other headers are defined in `next.config.mjs` and applied to every route.
 - The Confidential AI UI blocks messaging until RA-TLS connection is established and attestation verification succeeds; the connection status shows TEE type and TCB status.
 - API routes call `ensureSameOrigin`, `assertJsonRequest`, and `verifyFormToken` to mitigate CSRF and automated abuse.
-- `lib/security/rate-limit.ts` enforces in-memory rate limits (5 waitlist requests/minute/IP, 3 feedback requests/2 minutes/IP).
+- `lib/security/rate-limit.ts` enforces in-memory rate limits (3 feedback requests/2 minutes/IP).
 - `ChunkRecovery` listens for chunk load failures and reloads the app once, keeping the UX resilient when a CDN evicts bundles.
 - Markdown rendering is sanitized, and copy-to-clipboard buttons avoid exposing raw HTML.
 
@@ -206,8 +202,7 @@ The RA-TLS (Remote Attestation TLS) flow provides cryptographically verified con
 ## Operational tips
 - Hero prompt + attachments use the `hero-initial-message` and `hero-uploaded-files` keys in `sessionStorage`.
 - Provider defaults live in `localStorage` (`confidential-provider-settings-v1`). Delete that key to reset the workspace.
-- Update the Umbra persona in `lib/system-prompt.ts` or via `NEXT_PUBLIC_DEFAULT_SYSTEM_PROMPT`.
-- Waitlist statuses are defined in `lib/waitlist.ts` (`requested → contacted → invited → activated → archived`).
+- Update the ClearContract persona in `lib/system-prompt.ts` or via `NEXT_PUBLIC_DEFAULT_SYSTEM_PROMPT`.
 - Tailwind tokens are centralized in `styles/globals.css`. Prefer the CSS variables over hard-coded colors when creating new components.
 
-With the environment configured and Supabase ready, run `pnpm dev`, open `http://localhost:3000`, and walk through the entire Umbra flow. Before opening a PR, run `pnpm lint`, `pnpm test:unit`, and `pnpm test:e2e` (or `make test`) to keep the quality gates green.
+With the environment configured and Supabase ready, run `pnpm dev`, open `http://localhost:3000`, and walk through the entire ClearContract flow. Before opening a PR, run `pnpm lint`, `pnpm test:unit`, and `pnpm test:e2e` (or `make test`) to keep the quality gates green.
