@@ -125,9 +125,6 @@ export function NavAuthButton() {
 
     return (
       <div className="flex items-center gap-2">
-        <Button className="h-9 rounded-full bg-[#08070B] px-5 text-sm font-medium text-white shadow-[0_14px_28px_-16px_rgba(15,11,56,0.65)] hover:bg-[#111015]" asChild>
-          <Link href="/admin/waitlist">Waitlist console</Link>
-        </Button>
         <Button
           type="button"
           variant="outline"

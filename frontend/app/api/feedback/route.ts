@@ -106,7 +106,7 @@ export async function POST(request: Request) {
     console.error("Feedback inbox is not configured; set RESEND_TO_EMAIL_FEEDBACK.")
     return NextResponse.json({ error: "Feedback inbox not configured." }, { status: 500 })
   }
-  const subject = `Umbra beta feedback (${source})`
+  const subject = `ClearContract beta feedback (${source})`
   const plainTextLines = [
     `Source: ${source}`,
     `Name: ${name ?? "Not provided"}`,

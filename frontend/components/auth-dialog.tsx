@@ -227,7 +227,7 @@ export function AuthDialog({ open, onOpenChange }: AuthDialogProps) {
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-3 text-2xl font-semibold text-[#08070B]">
-            <Image src="/logo.png" alt="Umbra logo" width={32} height={32} className="mix-blend-multiply" />
+            <Image src="/logo.png" alt="ClearContract logo" width={32} height={32} className="mix-blend-multiply" />
             <span>Get Started</span>
           </DialogTitle>
         </DialogHeader>

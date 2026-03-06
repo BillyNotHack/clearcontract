@@ -140,7 +140,7 @@ function buildGreeting(model: string | null, displayName: string | null, host: s
   void model
   void displayName
   void host
-  return "Secure channel with Umbra. How can I help you today?"
+  return "Secure channel with ClearContract. How can I help you today?"
 }
 
 function truncateMiddle(str: string, maxLength: number = 40): string {
@@ -254,9 +254,9 @@ function ConfidentialAIContent() {
       return providerDisplayName
     }
     if (!providerModel) {
-      return "Umbra"
+      return "ClearContract"
     }
-    return /concrete/i.test(providerModel) ? "Umbra" : providerModel
+    return /concrete/i.test(providerModel) ? "ClearContract" : providerModel
   })()
 
   const connectionSummary = providerApiBase
@@ -2243,7 +2243,7 @@ function ConfidentialAIContent() {
                           </div>
                           {truncatedByLength && (
                             <div className="w-full text-[11px] text-muted-foreground">
-                              Umbra paused because the API token limit was reached. Ask to continue for more detail.
+                              ClearContract paused because the API token limit was reached. Ask to continue for more detail.
                             </div>
                           )}
                         </div>

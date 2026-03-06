@@ -7,10 +7,10 @@ import { ThemeProvider } from "@/components/theme-provider"
 import { SupabaseAuthListener } from "@/components/supabase-auth-listener"
 
 export const metadata: Metadata = {
-  title: "Umbra — Confidential AI for Your Data",
+  title: "ClearContract — AI Contract Review in Confidential Enclaves",
   description:
-    "Umbra for sensitive data — security, privacy, and confidentiality backed by modern cryptography.",
-  generator: "Umbra",
+    "Review contracts without breaking privilege. AI analysis in verified enclaves.",
+  generator: "ClearContract",
   icons: {
     icon: "/icon.png",
     shortcut: "/favicon.ico",

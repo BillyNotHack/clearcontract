@@ -216,7 +216,7 @@ function SignInForm() {
         <header className="relative z-10 border-b border-[#d4d3e6] bg-transparent">
           <div className="container flex items-center justify-between gap-4 px-6 py-6">
             <Link href="/" className="flex items-center gap-3 text-lg font-semibold tracking-tight">
-              <Image src="/logo.png" alt="Umbra logo" width={40} height={40} className="mix-blend-multiply" />
+              <Image src="/logo.png" alt="ClearContract logo" width={40} height={40} className="mix-blend-multiply" />
             </Link>
             <div className="flex items-center gap-3">
               <Button
@@ -320,7 +320,7 @@ function SignInForm() {
                   <span>Private launch</span>
                 </div>
                 <p className="text-sm leading-6 text-[#1F1E28]/80">
-                  Join the shortlist for Umbra. We'll reach out as soon as your workspace is prioritized for the private rollout.
+                  Join the shortlist for ClearContract. We'll reach out as soon as your workspace is prioritized for the private rollout.
                 </p>
 
                 {waitlistError ? (

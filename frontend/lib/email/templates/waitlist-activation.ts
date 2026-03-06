@@ -7,7 +7,7 @@ type WaitlistActivationArgs = {
   useCase?: string | null
 }
 
-const SUBJECT = "Your Umbra access link"
+const SUBJECT = "Your ClearContract access link"
 
 function escapeHtml(value: string | null | undefined) {
   if (!value) {
@@ -35,7 +35,7 @@ function buildPlainText({ magicLink, company, useCase }: { magicLink: string; co
   const lines = [
     "Hi there,",
     "",
-    "Umbra, Concrete Security's secure assistant, is ready for your workspace.",
+    "ClearContract, Concrete Security's secure assistant, is ready for your workspace.",
     "",
     `Activate your account: ${magicLink}`,
     "",
@@ -71,23 +71,23 @@ function buildHtml({ magicLink, company, useCase }: { magicLink: string; company
                   </td>
                   <td style="padding-left:16px;vertical-align:middle;">
                     <div style="font-size:14px;letter-spacing:0.24em;text-transform:uppercase;color:#6F6C90;font-weight:600;">Concrete Security</div>
-                    <div style="font-size:13px;color:#A3A1C2;">Umbra activation</div>
+                    <div style="font-size:13px;color:#A3A1C2;">ClearContract activation</div>
                   </td>
                 </tr>
               </table>
             </td>
           </tr>
           <tr>
-            <td style="font-size:26px;line-height:32px;font-weight:600;padding-bottom:16px;">Your Umbra access is live</td>
+            <td style="font-size:26px;line-height:32px;font-weight:600;padding-bottom:16px;">Your ClearContract access is live</td>
           </tr>
           <tr>
             <td style="font-size:15px;line-height:24px;color:#1F1E28;padding-bottom:24px;">
-              Umbra is ready for your workspace. Use the button below to activate your account and step into the secure assistant.
+              ClearContract is ready for your workspace. Use the button below to activate your account and step into the secure assistant.
             </td>
           </tr>
           <tr>
             <td align="center" style="padding-bottom:24px;">
-              <a href="${magicLink}" style="display:inline-block;padding:14px 28px;border-radius:999px;background-color:#08070B;color:#ffffff;font-weight:600;text-decoration:none;">Activate Umbra access</a>
+              <a href="${magicLink}" style="display:inline-block;padding:14px 28px;border-radius:999px;background-color:#08070B;color:#ffffff;font-weight:600;text-decoration:none;">Activate ClearContract access</a>
             </td>
           </tr>
           <tr>
@@ -95,7 +95,7 @@ function buildHtml({ magicLink, company, useCase }: { magicLink: string; company
               <div style="font-weight:600;color:#08070B;margin-bottom:12px;">What happens next</div>
               <ul style="padding-left:18px;margin:0;">
                 <li style="margin-bottom:8px;">The link is single-use. Once activated you'll sign in with your email and password.</li>
-                <li style="margin-bottom:8px;">You can invite teammates and manage permissions directly inside Umbra.</li>
+                <li style="margin-bottom:8px;">You can invite teammates and manage permissions directly inside ClearContract.</li>
                 <li>The Concrete Security team is on hand if you need help during onboarding.</li>
               </ul>
             </td>
@@ -125,7 +125,7 @@ function buildHtml({ magicLink, company, useCase }: { magicLink: string; company
             <td style="padding-top:32px;font-size:11px;line-height:16px;color:#8C8AA6;">
               Concrete Security, 500 Market Street, Suite 410, San Francisco, CA 94105
               <br />
-              You received this email because your team requested access to Umbra.
+              You received this email because your team requested access to ClearContract.
             </td>
           </tr>
         </table>
@@ -141,7 +141,7 @@ export async function sendWaitlistActivationEmail({ email, magicLink, company, u
   try {
     await sendEmail({ to: email, subject: SUBJECT, html, text })
   } catch (error) {
-    console.error("Failed to send Umbra activation email", error)
+    console.error("Failed to send ClearContract activation email", error)
     throw error
   }
 }
