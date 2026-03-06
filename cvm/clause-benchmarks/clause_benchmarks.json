@@ -1,0 +1,560 @@
+{
+  "version": "1.0.0",
+  "lastUpdated": "2026-03-06",
+  "documentTypes": {
+    "nda": {
+      "displayName": "NDA / Confidentiality Agreement",
+      "clauses": {
+        "confidential_information_definition": {
+          "displayName": "Confidential Information Definition",
+          "marketStandard": "Confidential Information means any non-public information disclosed by either party that is either (a) marked as confidential at the time of disclosure, or (b) by its nature would reasonably be considered confidential. Standard exclusions: publicly available information, independently developed, received from a third party without restriction, already known by the receiving party.",
+          "riskIndicators": [
+            {
+              "pattern": "all information",
+              "risk": "CRITICAL",
+              "reason": "Overly broad — includes publicly available information, independently developed work, and information already known. Market standard includes at least 4 carve-outs."
+            },
+            {
+              "pattern": "no exclusions listed",
+              "risk": "CRITICAL",
+              "reason": "Missing standard exclusions creates unlimited scope. Every market-standard NDA includes exclusions for public info, independent development, prior knowledge, and third-party disclosure."
+            },
+            {
+              "pattern": "including without limitation",
+              "risk": "MEDIUM",
+              "reason": "Expansive modifier — verify that carve-outs are sufficient to prevent overly broad application."
+            },
+            {
+              "pattern": "oral information without marking requirement",
+              "risk": "MEDIUM",
+              "reason": "Oral disclosures should require written confirmation within 30 days to qualify as confidential. Without this, any conversation becomes a binding disclosure."
+            },
+            {
+              "pattern": "information disclosed in any form",
+              "risk": "HIGH",
+              "reason": "Extremely broad — verify that standard exclusions are present and sufficiently protective."
+            }
+          ],
+          "redFlags": [
+            "No exclusions listed for publicly available information",
+            "Covers information known prior to the agreement",
+            "Includes publicly available information without carve-out",
+            "No marking or identification requirement for confidential materials",
+            "Covers information independently developed by the receiving party"
+          ]
+        },
+        "non_compete": {
+          "displayName": "Non-Compete / Non-Solicitation",
+          "marketStandard": "Non-compete provisions in NDAs should be narrowly tailored: limited geographic scope, limited duration (typically 1-2 years), and limited to the specific field of the disclosing party's business. Many jurisdictions void overbroad non-competes.",
+          "riskIndicators": [
+            {
+              "pattern": "worldwide",
+              "risk": "HIGH",
+              "reason": "Geographic scope of 'worldwide' is likely overbroad and may be unenforceable in many jurisdictions."
+            },
+            {
+              "pattern": "duration exceeding 2 years",
+              "risk": "HIGH",
+              "reason": "Non-compete duration over 2 years is unusual for NDAs and may be unenforceable."
+            },
+            {
+              "pattern": "any business that competes",
+              "risk": "CRITICAL",
+              "reason": "Unlimited competitive scope — should be narrowly defined to the specific business area."
+            },
+            {
+              "pattern": "no geographic limitation",
+              "risk": "HIGH",
+              "reason": "Absence of geographic limitation makes the non-compete potentially overbroad."
+            }
+          ],
+          "redFlags": [
+            "Non-compete scope is not limited to the specific business area",
+            "Duration exceeds 2 years",
+            "No geographic limitation specified",
+            "Applies to the receiving party's entire business, not just the area of overlap"
+          ]
+        },
+        "term_and_survival": {
+          "displayName": "Term and Survival",
+          "marketStandard": "NDA term is typically 1-3 years. Survival of confidentiality obligations typically extends 2-5 years beyond termination. Trade secrets may survive indefinitely. Both parties should have the right to terminate with 30-60 days written notice.",
+          "riskIndicators": [
+            {
+              "pattern": "perpetual",
+              "risk": "HIGH",
+              "reason": "Perpetual confidentiality obligations are unusual except for trade secrets. Standard is 2-5 years post-termination."
+            },
+            {
+              "pattern": "no termination right",
+              "risk": "CRITICAL",
+              "reason": "Both parties should be able to terminate the NDA with reasonable notice."
+            },
+            {
+              "pattern": "survival exceeding 5 years",
+              "risk": "MEDIUM",
+              "reason": "Survival period over 5 years is above market standard for most information types."
+            }
+          ],
+          "redFlags": [
+            "No termination clause",
+            "Perpetual obligation without trade secret carve-out",
+            "Survival period exceeds 5 years for non-trade-secret information"
+          ]
+        },
+        "remedies": {
+          "displayName": "Remedies",
+          "marketStandard": "Standard remedies include injunctive relief and specific performance. Liquidated damages should be reasonable and proportional. Attorney's fees provision should be mutual (prevailing party, not one-sided).",
+          "riskIndicators": [
+            {
+              "pattern": "liquidated damages exceeding",
+              "risk": "HIGH",
+              "reason": "Disproportionate liquidated damages may be unenforceable as a penalty."
+            },
+            {
+              "pattern": "one-sided attorney fees",
+              "risk": "MEDIUM",
+              "reason": "Attorney's fees provisions should be mutual (prevailing party standard)."
+            },
+            {
+              "pattern": "waiver of jury trial",
+              "risk": "MEDIUM",
+              "reason": "Jury trial waiver is common but should be explicitly agreed to, not buried."
+            }
+          ],
+          "redFlags": [
+            "Disproportionate liquidated damages",
+            "One-sided attorney's fees provision",
+            "Waiver of consequential damages only for disclosing party"
+          ]
+        },
+        "governing_law": {
+          "displayName": "Governing Law and Jurisdiction",
+          "marketStandard": "Governing law should be a neutral jurisdiction or the jurisdiction where the primary party operates. Dispute resolution should specify venue. Arbitration clauses should be mutual.",
+          "riskIndicators": [
+            {
+              "pattern": "foreign jurisdiction unfavorable",
+              "risk": "MEDIUM",
+              "reason": "Governing law in a jurisdiction unfamiliar to or unfavorable for the receiving party."
+            },
+            {
+              "pattern": "mandatory arbitration one-sided",
+              "risk": "HIGH",
+              "reason": "Arbitration provisions should be mutual, not one-sided."
+            }
+          ],
+          "redFlags": [
+            "Governing law in a jurisdiction that heavily favors the disclosing party",
+            "Mandatory arbitration without mutual agreement"
+          ]
+        },
+        "return_of_materials": {
+          "displayName": "Return or Destruction of Materials",
+          "marketStandard": "Upon termination, the receiving party should return or destroy confidential materials within 30 days. The receiving party should be allowed to retain copies required by law, regulation, or internal compliance policies (litigation hold, regulatory retention).",
+          "riskIndicators": [
+            {
+              "pattern": "immediate return",
+              "risk": "MEDIUM",
+              "reason": "Immediate return may be impractical. Standard is 30 days after termination."
+            },
+            {
+              "pattern": "no retention exception",
+              "risk": "HIGH",
+              "reason": "Missing exception for legally required retention (litigation holds, regulatory requirements)."
+            }
+          ],
+          "redFlags": [
+            "No provision for legally required retention",
+            "Destruction verification requirement without reasonable timeframe"
+          ]
+        },
+        "assignment": {
+          "displayName": "Assignment",
+          "marketStandard": "Assignment typically requires written consent of the other party. Standard exception: assignment to affiliates or in connection with a merger, acquisition, or sale of substantially all assets.",
+          "riskIndicators": [
+            {
+              "pattern": "freely assignable by one party only",
+              "risk": "HIGH",
+              "reason": "Assignment rights should be mutual. One-sided assignment creates asymmetric risk."
+            },
+            {
+              "pattern": "no assignment clause",
+              "risk": "MEDIUM",
+              "reason": "Without an assignment clause, assignment rights default to general contract law."
+            }
+          ],
+          "redFlags": [
+            "One-sided assignment rights",
+            "No exception for corporate transactions"
+          ]
+        },
+        "intellectual_property": {
+          "displayName": "Intellectual Property",
+          "marketStandard": "The NDA should explicitly state that disclosure of confidential information does not grant any license or rights to intellectual property. No transfer of IP ownership through the NDA.",
+          "riskIndicators": [
+            {
+              "pattern": "grant of license",
+              "risk": "CRITICAL",
+              "reason": "An NDA should not grant IP licenses. If present, this should be in a separate agreement."
+            },
+            {
+              "pattern": "no IP reservation clause",
+              "risk": "MEDIUM",
+              "reason": "Missing explicit statement that no IP rights are transferred."
+            }
+          ],
+          "redFlags": [
+            "NDA includes an IP license grant",
+            "No explicit IP reservation clause"
+          ]
+        }
+      }
+    },
+    "vendor_agreement": {
+      "displayName": "Vendor / Service Agreement",
+      "clauses": {
+        "payment_terms": {
+          "displayName": "Payment Terms",
+          "marketStandard": "Net 30-60 days from invoice. Clear invoicing requirements. Late payment interest at commercially reasonable rate (prime + 1-2%). No acceleration of all outstanding invoices upon a single missed payment.",
+          "riskIndicators": [
+            { "pattern": "payment due upon receipt", "risk": "HIGH", "reason": "No grace period is unusual; standard is Net 30." },
+            { "pattern": "late fee exceeding 1.5% per month", "risk": "MEDIUM", "reason": "Excessive late fees may be unenforceable." },
+            { "pattern": "acceleration clause", "risk": "HIGH", "reason": "All amounts becoming due upon a single missed payment is aggressive." }
+          ],
+          "redFlags": ["No payment terms specified", "Excessive late fees", "Auto-renewal of payment obligations"]
+        },
+        "service_levels": {
+          "displayName": "Service Level Agreements (SLAs)",
+          "marketStandard": "Defined uptime commitments (99.5%+), response times, resolution times. Service credits for SLA failures. Measurement methodology specified.",
+          "riskIndicators": [
+            { "pattern": "no SLA defined", "risk": "HIGH", "reason": "Vendor agreements should include defined service levels." },
+            { "pattern": "best efforts only", "risk": "MEDIUM", "reason": "'Best efforts' provides no measurable commitment." },
+            { "pattern": "sole remedy is service credits", "risk": "MEDIUM", "reason": "Service credits should not be the exclusive remedy for material SLA breaches." }
+          ],
+          "redFlags": ["No uptime commitment", "No service credits for failures", "Vendor self-measures performance"]
+        },
+        "liability_cap": {
+          "displayName": "Limitation of Liability",
+          "marketStandard": "Mutual liability cap at 12 months of fees paid. Carve-outs for IP indemnification, data breach, confidentiality breach, and willful misconduct. No limitation for death or personal injury.",
+          "riskIndicators": [
+            { "pattern": "no liability cap", "risk": "CRITICAL", "reason": "Unlimited liability exposure. Market standard is 12 months of fees." },
+            { "pattern": "one-sided cap", "risk": "HIGH", "reason": "Liability caps should be mutual." },
+            { "pattern": "cap below fees paid", "risk": "HIGH", "reason": "Cap significantly below fees paid provides inadequate protection." },
+            { "pattern": "no carve-outs", "risk": "HIGH", "reason": "Caps without carve-outs for IP, data breach, and willful misconduct are unusual." }
+          ],
+          "redFlags": ["One-sided liability limitation", "Cap below 6 months of fees", "No carve-outs for data breach"]
+        },
+        "indemnification": {
+          "displayName": "Indemnification",
+          "marketStandard": "Mutual indemnification for third-party claims arising from breach, negligence, or IP infringement. Indemnifying party controls defense. Indemnified party has right to participate with own counsel.",
+          "riskIndicators": [
+            { "pattern": "one-sided indemnification", "risk": "HIGH", "reason": "Indemnification should be mutual." },
+            { "pattern": "broad indemnification scope", "risk": "HIGH", "reason": "Indemnification should be limited to third-party claims, not direct losses." },
+            { "pattern": "no control of defense", "risk": "MEDIUM", "reason": "Indemnifying party should control the defense of claims." }
+          ],
+          "redFlags": ["One-sided indemnification", "Indemnification for direct damages", "No notice requirements"]
+        },
+        "ip_ownership": {
+          "displayName": "Intellectual Property Ownership",
+          "marketStandard": "Client owns all work product created specifically for them. Vendor retains pre-existing IP and tools. Vendor grants client a license to use vendor's pre-existing IP as embedded in deliverables.",
+          "riskIndicators": [
+            { "pattern": "vendor owns all work product", "risk": "CRITICAL", "reason": "Client should own work product created specifically for them." },
+            { "pattern": "no license to pre-existing IP", "risk": "HIGH", "reason": "Client needs a license to vendor's pre-existing IP embedded in deliverables." },
+            { "pattern": "broad IP assignment from client", "risk": "CRITICAL", "reason": "Client should not be required to assign their own IP to the vendor." }
+          ],
+          "redFlags": ["Vendor owns all deliverables", "No license for embedded vendor IP", "Client assigns background IP"]
+        },
+        "termination": {
+          "displayName": "Termination",
+          "marketStandard": "Either party can terminate for material breach with 30-day cure period. Either party can terminate for convenience with 30-90 days notice. Termination assistance period of 30-90 days. Data return/deletion within 30 days.",
+          "riskIndicators": [
+            { "pattern": "no termination for convenience", "risk": "HIGH", "reason": "Client should have the right to terminate for convenience." },
+            { "pattern": "no cure period", "risk": "HIGH", "reason": "Termination for breach should include a cure period (typically 30 days)." },
+            { "pattern": "immediate termination", "risk": "MEDIUM", "reason": "Immediate termination without cure period is aggressive." },
+            { "pattern": "no transition assistance", "risk": "MEDIUM", "reason": "Transition assistance period protects the client during vendor change." }
+          ],
+          "redFlags": ["No termination for convenience", "No cure period for breach", "No data return obligation"]
+        },
+        "data_protection": {
+          "displayName": "Data Protection and Security",
+          "marketStandard": "Vendor commits to industry-standard security measures. Data breach notification within 72 hours. Data processing agreement for personal data. Vendor maintains SOC2 or equivalent certification.",
+          "riskIndicators": [
+            { "pattern": "no security obligations", "risk": "CRITICAL", "reason": "Vendor must commit to specific security standards." },
+            { "pattern": "no breach notification", "risk": "HIGH", "reason": "Data breach notification requirements are essential." },
+            { "pattern": "unlimited data use", "risk": "CRITICAL", "reason": "Vendor should not have unlimited rights to use client data." }
+          ],
+          "redFlags": ["No data security requirements", "No breach notification timeline", "Vendor can use data for own purposes"]
+        },
+        "confidentiality": {
+          "displayName": "Confidentiality",
+          "marketStandard": "Mutual confidentiality obligations. Standard exclusions. Survival of 2-5 years post-termination.",
+          "riskIndicators": [
+            { "pattern": "one-sided confidentiality", "risk": "HIGH", "reason": "Confidentiality should be mutual." },
+            { "pattern": "no survival period", "risk": "MEDIUM", "reason": "Confidentiality should survive termination." }
+          ],
+          "redFlags": ["One-sided obligations", "No survival clause"]
+        }
+      }
+    },
+    "employment_agreement": {
+      "displayName": "Employment Agreement",
+      "clauses": {
+        "non_compete": {
+          "displayName": "Non-Compete",
+          "marketStandard": "Limited geographic scope, duration of 1-2 years post-employment, limited to the specific business area. Many states (including California) ban or severely restrict non-competes. Should include garden leave provision if non-compete is broad.",
+          "riskIndicators": [
+            { "pattern": "nationwide scope", "risk": "HIGH", "reason": "Nationwide non-competes are overbroad for most roles." },
+            { "pattern": "duration exceeding 2 years", "risk": "HIGH", "reason": "Duration over 2 years is likely unenforceable." },
+            { "pattern": "any competitive business", "risk": "CRITICAL", "reason": "Unlimited competitive scope is overbroad." },
+            { "pattern": "no garden leave", "risk": "MEDIUM", "reason": "Broad non-competes should include garden leave (continued pay during restriction)." }
+          ],
+          "redFlags": ["Overbroad geographic scope", "Duration over 2 years", "No garden leave provision", "Applies to entire industry"]
+        },
+        "ip_assignment": {
+          "displayName": "IP Assignment / Work Product",
+          "marketStandard": "Employer owns IP created within scope of employment using company resources. Employee retains rights to pre-existing IP and personal projects created outside work hours without company resources. Clear definition of 'scope of employment'.",
+          "riskIndicators": [
+            { "pattern": "all inventions regardless", "risk": "CRITICAL", "reason": "Assignment of all inventions regardless of when/where created is overbroad. Many states (CA, MN, IL, WA, DE, NC) have statutes protecting employee inventions created on own time." },
+            { "pattern": "no prior inventions schedule", "risk": "MEDIUM", "reason": "Employee should be able to list pre-existing IP that is excluded from assignment." },
+            { "pattern": "moral rights waiver", "risk": "MEDIUM", "reason": "Moral rights waivers may not be enforceable in all jurisdictions." }
+          ],
+          "redFlags": ["Captures personal projects created outside work", "No pre-existing IP carve-out", "Violates state invention assignment statutes"]
+        },
+        "severance": {
+          "displayName": "Severance",
+          "marketStandard": "Severance of 2-12 weeks per year of service for termination without cause. Acceleration of vesting upon involuntary termination. COBRA continuation. Mutual release of claims.",
+          "riskIndicators": [
+            { "pattern": "no severance", "risk": "HIGH", "reason": "No severance provision leaves the employee unprotected in case of involuntary termination." },
+            { "pattern": "severance conditioned on non-disparagement", "risk": "MEDIUM", "reason": "Non-disparagement conditions on severance are common but should be mutual." },
+            { "pattern": "clawback provisions", "risk": "HIGH", "reason": "Severance clawback provisions are aggressive and unusual." }
+          ],
+          "redFlags": ["No severance for termination without cause", "One-sided non-disparagement", "Severance clawback"]
+        },
+        "change_of_control": {
+          "displayName": "Change of Control",
+          "marketStandard": "Acceleration of equity vesting upon change of control (single or double trigger). Severance enhancement upon involuntary termination following change of control. Protection against position downgrade.",
+          "riskIndicators": [
+            { "pattern": "no change of control provision", "risk": "MEDIUM", "reason": "Senior employees should have change of control protections." },
+            { "pattern": "single trigger only for termination", "risk": "LOW", "reason": "Single trigger acceleration (automatic upon change of control) is more employee-favorable." },
+            { "pattern": "no position protection", "risk": "MEDIUM", "reason": "Employee should be protected against material position downgrade." }
+          ],
+          "redFlags": ["No equity acceleration", "No severance enhancement", "No position protection"]
+        },
+        "termination": {
+          "displayName": "Termination",
+          "marketStandard": "Clear definition of 'cause'. Notice period of 2-4 weeks. Opportunity to cure for performance-related termination. Written notice requirement.",
+          "riskIndicators": [
+            { "pattern": "broad cause definition", "risk": "HIGH", "reason": "Cause should be specifically defined, not left to employer discretion." },
+            { "pattern": "no cure period", "risk": "MEDIUM", "reason": "Employee should have opportunity to cure non-willful performance issues." },
+            { "pattern": "at-will without any protections", "risk": "MEDIUM", "reason": "Even at-will employment should include notice and cause definitions for severance eligibility." }
+          ],
+          "redFlags": ["Overly broad definition of cause", "No cure period", "No written notice requirement"]
+        },
+        "confidentiality": {
+          "displayName": "Confidentiality",
+          "marketStandard": "Standard confidentiality obligations surviving employment. Reasonable definition of confidential information. Exceptions for required legal disclosures.",
+          "riskIndicators": [
+            { "pattern": "overbroad definition", "risk": "MEDIUM", "reason": "Confidential information should be reasonably defined." },
+            { "pattern": "no whistleblower carve-out", "risk": "HIGH", "reason": "Federal law protects whistleblowers — the agreement must not override this." }
+          ],
+          "redFlags": ["No whistleblower protection", "Covers generally known information"]
+        }
+      }
+    },
+    "commercial_lease": {
+      "displayName": "Commercial Lease",
+      "clauses": {
+        "rent_escalation": {
+          "displayName": "Rent and Escalation",
+          "marketStandard": "Base rent with annual escalation of 2-3% fixed or CPI-based. Escalation formula clearly stated. No double escalation (both CPI and fixed increases).",
+          "riskIndicators": [
+            { "pattern": "escalation exceeding 5%", "risk": "HIGH", "reason": "Annual escalation over 5% is above market standard." },
+            { "pattern": "CPI with no cap", "risk": "HIGH", "reason": "CPI escalation without a cap creates unpredictable cost exposure." },
+            { "pattern": "double escalation", "risk": "CRITICAL", "reason": "Both CPI and fixed percentage increases applied simultaneously is unusual and expensive." }
+          ],
+          "redFlags": ["Uncapped CPI escalation", "Escalation exceeding 5% annually", "Ambiguous escalation formula"]
+        },
+        "cam_charges": {
+          "displayName": "Common Area Maintenance (CAM)",
+          "marketStandard": "CAM charges should be capped (typically 3-5% annual increase). Tenant should have audit rights. Capital expenditures should be amortized, not passed through as CAM.",
+          "riskIndicators": [
+            { "pattern": "uncapped CAM", "risk": "HIGH", "reason": "CAM charges without a cap create unpredictable costs." },
+            { "pattern": "no audit rights", "risk": "HIGH", "reason": "Tenant should have the right to audit CAM calculations." },
+            { "pattern": "capital expenditures in CAM", "risk": "HIGH", "reason": "Capital expenditures should be amortized over useful life, not passed as current CAM." },
+            { "pattern": "management fee in CAM", "risk": "MEDIUM", "reason": "Management fees should be capped (typically 3-5% of gross rents) and clearly disclosed." }
+          ],
+          "redFlags": ["Uncapped CAM increases", "No audit rights", "Capital expenditures passed directly as CAM"]
+        },
+        "personal_guarantee": {
+          "displayName": "Personal Guarantee",
+          "marketStandard": "Personal guarantees should include burnoff provisions (reducing over time with on-time payments). Limited to a specific dollar amount, not unlimited. Duration should not exceed the lease term.",
+          "riskIndicators": [
+            { "pattern": "unlimited personal guarantee", "risk": "CRITICAL", "reason": "Unlimited personal guarantee creates uncapped personal liability." },
+            { "pattern": "no burnoff", "risk": "HIGH", "reason": "Personal guarantee should reduce over time with reliable payment history." },
+            { "pattern": "guarantee survives lease termination", "risk": "HIGH", "reason": "Personal guarantee should terminate when the lease terminates." }
+          ],
+          "redFlags": ["Unlimited guarantee amount", "No burnoff provision", "Guarantee survives lease termination"]
+        },
+        "assignment_subletting": {
+          "displayName": "Assignment and Subletting",
+          "marketStandard": "Landlord consent required but not to be unreasonably withheld. No recapture right on assignment. Tenant retains excess rent from subletting.",
+          "riskIndicators": [
+            { "pattern": "consent at sole discretion", "risk": "HIGH", "reason": "Consent should not be at landlord's sole discretion — should not be unreasonably withheld." },
+            { "pattern": "recapture right", "risk": "HIGH", "reason": "Recapture right allows landlord to take back the space instead of allowing assignment." },
+            { "pattern": "profit sharing on subletting", "risk": "MEDIUM", "reason": "Landlord sharing in sublease profits above base rent is common but negotiable." }
+          ],
+          "redFlags": ["Absolute prohibition on assignment", "Landlord keeps all sublease profit", "Recapture right on any assignment"]
+        },
+        "termination": {
+          "displayName": "Early Termination",
+          "marketStandard": "Tenant should have early termination option with reasonable penalty (typically 3-6 months rent). Notice period of 6-12 months. No termination penalty if landlord defaults.",
+          "riskIndicators": [
+            { "pattern": "no early termination right", "risk": "HIGH", "reason": "Tenant should have some form of early termination option." },
+            { "pattern": "excessive termination penalty", "risk": "HIGH", "reason": "Penalty exceeding 6 months rent is above market standard." },
+            { "pattern": "balance of lease due upon termination", "risk": "CRITICAL", "reason": "Requiring the full remaining lease balance upon early termination is extremely aggressive." }
+          ],
+          "redFlags": ["No early termination option", "Full remaining rent due on termination", "No landlord default remedy"]
+        },
+        "demolition_relocation": {
+          "displayName": "Demolition and Relocation",
+          "marketStandard": "Landlord should not have unilateral right to terminate for demolition without compensation. If relocation clause exists, comparable space at same rent. Tenant should have right to terminate if relocation is unacceptable.",
+          "riskIndicators": [
+            { "pattern": "landlord may demolish with 30 days notice", "risk": "CRITICAL", "reason": "Short-notice demolition clause without compensation is extremely one-sided." },
+            { "pattern": "relocation at landlord discretion", "risk": "HIGH", "reason": "Tenant should have right to refuse relocation or terminate." },
+            { "pattern": "no compensation for demolition", "risk": "CRITICAL", "reason": "Tenant must be compensated for moving costs and business interruption." }
+          ],
+          "redFlags": ["Unilateral demolition right", "No relocation compensation", "Short notice period for demolition"]
+        },
+        "renewal_options": {
+          "displayName": "Renewal Options",
+          "marketStandard": "Option to renew with 6-12 months advance notice. Rent at fair market value or pre-negotiated rate. Extension term of 3-5 years.",
+          "riskIndicators": [
+            { "pattern": "no renewal option", "risk": "MEDIUM", "reason": "Tenants with significant buildout should negotiate renewal options." },
+            { "pattern": "renewal at landlord's sole discretion", "risk": "HIGH", "reason": "Renewal should be at tenant's option, not landlord's discretion." },
+            { "pattern": "no rent cap on renewal", "risk": "MEDIUM", "reason": "Renewal rent should be capped or set at fair market value with a ceiling." }
+          ],
+          "redFlags": ["No renewal option for long-term lease", "Landlord controls renewal terms", "No cap on renewal rent increase"]
+        },
+        "insurance_indemnification": {
+          "displayName": "Insurance and Indemnification",
+          "marketStandard": "Mutual indemnification. Reasonable insurance requirements. Landlord maintains building insurance. Tenant maintains liability and property insurance. Waiver of subrogation.",
+          "riskIndicators": [
+            { "pattern": "one-sided indemnification", "risk": "HIGH", "reason": "Indemnification should be mutual." },
+            { "pattern": "excessive insurance requirements", "risk": "MEDIUM", "reason": "Insurance minimums should be commercially reasonable for the tenant's business." },
+            { "pattern": "no waiver of subrogation", "risk": "MEDIUM", "reason": "Mutual waiver of subrogation is standard in commercial leases." }
+          ],
+          "redFlags": ["One-sided indemnification", "Insurance requirements disproportionate to risk", "No subrogation waiver"]
+        }
+      }
+    },
+    "consulting_agreement": {
+      "displayName": "Consulting Agreement",
+      "clauses": {
+        "work_product_ownership": {
+          "displayName": "Work Product Ownership",
+          "marketStandard": "Client owns work product created under the agreement. Consultant retains pre-existing IP. Consultant grants client license to pre-existing IP embedded in deliverables.",
+          "riskIndicators": [
+            { "pattern": "consultant owns all work product", "risk": "CRITICAL", "reason": "Client should own work product specifically created for them." },
+            { "pattern": "no pre-existing IP carve-out", "risk": "HIGH", "reason": "Consultant's pre-existing IP should be carved out from assignment." }
+          ],
+          "redFlags": ["Consultant retains ownership of deliverables", "No license for embedded pre-existing IP"]
+        },
+        "non_compete": {
+          "displayName": "Non-Compete",
+          "marketStandard": "Non-competes for consultants should be narrowly tailored. Duration typically 6-12 months. Limited to the specific project area. Should not prevent consultant from working with other clients.",
+          "riskIndicators": [
+            { "pattern": "broad non-compete", "risk": "HIGH", "reason": "Consultant non-competes should be narrowly tailored to the specific engagement." },
+            { "pattern": "prevents other client work", "risk": "CRITICAL", "reason": "Consultants should be able to work with other clients outside the scope of this engagement." }
+          ],
+          "redFlags": ["Non-compete covers entire industry", "Prevents all competitive work"]
+        },
+        "payment_terms": {
+          "displayName": "Payment Terms",
+          "marketStandard": "Clear payment schedule (milestone or hourly). Net 30 days. Late payment interest. Expense reimbursement policy.",
+          "riskIndicators": [
+            { "pattern": "payment upon completion only", "risk": "HIGH", "reason": "Milestone payments should be structured throughout the engagement, not all at completion." },
+            { "pattern": "no late payment interest", "risk": "MEDIUM", "reason": "Late payment provisions protect the consultant." }
+          ],
+          "redFlags": ["All payment deferred to completion", "No late payment remedy"]
+        },
+        "termination": {
+          "displayName": "Termination",
+          "marketStandard": "Either party can terminate with 14-30 days notice. Payment for work completed through termination date. Return of materials.",
+          "riskIndicators": [
+            { "pattern": "termination without payment for work done", "risk": "CRITICAL", "reason": "Consultant must be paid for work completed prior to termination." },
+            { "pattern": "no termination right for consultant", "risk": "HIGH", "reason": "Consultant should have the right to terminate the engagement." }
+          ],
+          "redFlags": ["No payment for work completed upon termination", "One-sided termination rights"]
+        },
+        "confidentiality": {
+          "displayName": "Confidentiality",
+          "marketStandard": "Standard mutual confidentiality with reasonable scope and duration.",
+          "riskIndicators": [
+            { "pattern": "overbroad scope", "risk": "MEDIUM", "reason": "Confidentiality scope should be reasonable." }
+          ],
+          "redFlags": ["Overbroad definition", "No exceptions for publicly available information"]
+        }
+      }
+    },
+    "licensing_agreement": {
+      "displayName": "Licensing Agreement",
+      "clauses": {
+        "grant_scope": {
+          "displayName": "License Grant Scope",
+          "marketStandard": "Clear definition of licensed rights (use, reproduce, distribute, modify). Geographic and field-of-use limitations specified. Duration stated. Sublicensing rights explicitly addressed.",
+          "riskIndicators": [
+            { "pattern": "unlimited scope", "risk": "HIGH", "reason": "License scope should be clearly defined and limited to necessary rights." },
+            { "pattern": "no field of use restriction", "risk": "MEDIUM", "reason": "Field-of-use limitations protect the licensor." },
+            { "pattern": "irrevocable license", "risk": "HIGH", "reason": "Irrevocable licenses should be scrutinized — ensure they are intentional." }
+          ],
+          "redFlags": ["Unlimited scope without restrictions", "Irrevocable without consideration", "No geographic limitations where relevant"]
+        },
+        "exclusivity": {
+          "displayName": "Exclusivity",
+          "marketStandard": "Exclusive licenses command higher fees and more restrictive terms. Non-exclusive is default. Exclusivity should be limited by territory, field of use, and duration.",
+          "riskIndicators": [
+            { "pattern": "exclusive worldwide perpetual", "risk": "CRITICAL", "reason": "Exclusive worldwide perpetual licenses are extremely valuable and should be priced accordingly." },
+            { "pattern": "exclusive without performance minimums", "risk": "HIGH", "reason": "Exclusive licenses should include minimum performance requirements to prevent warehousing." }
+          ],
+          "redFlags": ["Exclusive without minimum performance", "Exclusive without termination for non-performance"]
+        },
+        "royalties": {
+          "displayName": "Royalties and Payment",
+          "marketStandard": "Royalty rate appropriate for industry. Minimum royalties for exclusive licenses. Quarterly reporting and payment. Audit rights for licensor.",
+          "riskIndicators": [
+            { "pattern": "no audit rights", "risk": "HIGH", "reason": "Licensor should have the right to audit royalty calculations." },
+            { "pattern": "no minimum royalties on exclusive", "risk": "HIGH", "reason": "Exclusive licenses should include minimum annual royalties." }
+          ],
+          "redFlags": ["No audit rights", "No minimums on exclusive license", "Infrequent reporting"]
+        },
+        "termination": {
+          "displayName": "Termination",
+          "marketStandard": "Termination for material breach with cure period. Termination for insolvency. Post-termination sell-off period for physical goods. Clear IP rights reversion upon termination.",
+          "riskIndicators": [
+            { "pattern": "no reversion of rights", "risk": "CRITICAL", "reason": "Licensed rights must revert to licensor upon termination." },
+            { "pattern": "no cure period", "risk": "HIGH", "reason": "Termination for breach should include a reasonable cure period." }
+          ],
+          "redFlags": ["No rights reversion", "No cure period", "No sell-off period"]
+        },
+        "ip_warranties": {
+          "displayName": "IP Warranties and Indemnification",
+          "marketStandard": "Licensor warrants ownership of IP and right to license. Licensor indemnifies licensee against third-party IP infringement claims. No warranty of fitness for particular purpose unless specifically negotiated.",
+          "riskIndicators": [
+            { "pattern": "no IP warranty", "risk": "HIGH", "reason": "Licensor should warrant that they own or have the right to license the IP." },
+            { "pattern": "no infringement indemnification", "risk": "HIGH", "reason": "Licensor should indemnify against third-party IP infringement claims." },
+            { "pattern": "as-is license", "risk": "MEDIUM", "reason": "'As-is' licenses disclaim all warranties — appropriate for some contexts but should be explicit." }
+          ],
+          "redFlags": ["No ownership warranty", "No infringement indemnification", "All warranties disclaimed without negotiation"]
+        },
+        "sublicensing": {
+          "displayName": "Sublicensing",
+          "marketStandard": "Sublicensing rights should be explicitly stated. If permitted, sublicensee must be bound by the same terms. Licensor should have approval rights or at minimum notice.",
+          "riskIndicators": [
+            { "pattern": "unlimited sublicensing", "risk": "HIGH", "reason": "Sublicensing should require licensor approval or at minimum notice." },
+            { "pattern": "sublicensee not bound by terms", "risk": "CRITICAL", "reason": "Sublicensees must be bound by at least the same restrictions as the licensee." }
+          ],
+          "redFlags": ["Unrestricted sublicensing", "Sublicensees not bound by original terms"]
+        }
+      }
+    }
+  }
+}
