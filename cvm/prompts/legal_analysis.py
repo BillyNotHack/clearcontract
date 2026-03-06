@@ -5,6 +5,8 @@ This module generates the system prompt injected into vLLM for legal document an
 The prompt enforces structured JSON output matching the frontend TypeScript types.
 """
 
+from __future__ import annotations
+
 import json
 from pathlib import Path
 
