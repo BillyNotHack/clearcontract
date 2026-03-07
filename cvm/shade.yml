@@ -1,0 +1,35 @@
+# ClearContract CVM - Shade configuration
+#
+# Generates nginx-cert-manager, attestation-service, auth-service automatically.
+# App-specific services (vllm) are in docker-compose.app.yml.
+#
+# Routes verified against cert-manager/nginx_conf/https.conf.
+# Reserved framework paths: /health, /tdx_quote, /_auth, /debug/ekm
+# NO /push-model or /model-hash routes - those are in clearcontract-model-serving.
+
+app:
+  name: vllm
+
+services:
+  vllm:
+    networks: [proxy]
+
+cvm:
+  domain: vllm.concrete-security.com
+  cors:
+    origins:
+      - "^https?://.*\\.concrete-security\\.com$"
+      - "^https?://.*\\.vercel\\.app$"
+  routes:
+    # Metrics - proxied to vLLM, protected by auth service
+    - path: /metrics
+      port: 8000
+      auth_required: true
+
+    # Catch-all - proxy everything else to vLLM (includes /v1/*)
+    - path: /
+      port: 8000
+
+plugins:
+  auth:
+    enabled: true
