@@ -3,12 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import type { AttestationInfo } from "@/lib/types/attestation";
 import { INITIAL_ATTESTATION } from "@/lib/types/attestation";
-
-// Test mode can ONLY be activated in non-production builds (dev/test).
-// This ensures the bypass code is dead code in production builds.
-const ATTESTATION_TEST_MODE =
-  process.env.NODE_ENV !== "production" &&
-  process.env.NEXT_PUBLIC_ATTESTATION_TEST_MODE === "true";
+import { ATTESTATION_TEST_MODE } from "@/lib/test-mode";
 
 /**
  * Hook that manages attestation state.

@@ -116,31 +116,32 @@ test.describe("File validation", () => {
     const txtPath = resolve(tmpDir, "test-contract.txt")
     writeFileSync(txtPath, "This is a plain text file, not a valid contract format.")
 
-    await page.goto("/review")
-    await expect(page.getByText("Enclave Verified")).toBeVisible({ timeout: 15_000 })
-
-    // Wait for upload area
-    const uploadArea = page.getByRole("button", { name: "Upload contract document" })
-    await expect(uploadArea).toBeVisible({ timeout: 10_000 })
-
-    // Upload .txt file
-    await uploadFileViaInput(page, "file-input", txtPath)
-
-    // The parser should reject the file with an error
-    await expect(page.getByText("Unsupported file type", { exact: false })).toBeVisible({
-      timeout: 10_000,
-    })
-
-    // "Try Again" button should be visible for error recovery
-    await expect(
-      page.getByRole("button", { name: /Try Again|Dismiss error/i })
-    ).toBeVisible()
-
-    // Cleanup
     try {
-      unlinkSync(txtPath)
-    } catch {
-      /* ignore */
+      await page.goto("/review")
+      await expect(page.getByText("Enclave Verified")).toBeVisible({ timeout: 15_000 })
+
+      // Wait for upload area
+      const uploadArea = page.getByRole("button", { name: "Upload contract document" })
+      await expect(uploadArea).toBeVisible({ timeout: 10_000 })
+
+      // Upload .txt file
+      await uploadFileViaInput(page, "file-input", txtPath)
+
+      // The parser should reject the file with an error
+      await expect(page.getByText("Unsupported file type", { exact: false })).toBeVisible({
+        timeout: 10_000,
+      })
+
+      // "Try Again" button should be visible for error recovery
+      await expect(
+        page.getByRole("button", { name: /Try Again|Dismiss error/i })
+      ).toBeVisible()
+    } finally {
+      try {
+        unlinkSync(txtPath)
+      } catch {
+        /* ignore */
+      }
     }
   })
 
@@ -184,30 +185,31 @@ test.describe("File validation", () => {
     const badPdfPath = resolve(tmpDir, "corrupt.txt")
     writeFileSync(badPdfPath, "This is not a real PDF file at all")
 
-    await page.goto("/review")
-    await expect(page.getByText("Enclave Verified")).toBeVisible({ timeout: 15_000 })
-
-    // Upload the bad file
-    await uploadFileViaInput(page, "file-input", badPdfPath)
-
-    // Should show an error
-    await expect(page.getByText("Unsupported file type", { exact: false })).toBeVisible({
-      timeout: 10_000,
-    })
-
-    // Click Try Again
-    await page.getByRole("button", { name: /Try Again|Dismiss error/i }).click()
-
-    // Upload area should be visible again
-    await expect(
-      page.getByRole("button", { name: "Upload contract document" })
-    ).toBeVisible({ timeout: 10_000 })
-
-    // Cleanup
     try {
-      unlinkSync(badPdfPath)
-    } catch {
-      /* ignore */
+      await page.goto("/review")
+      await expect(page.getByText("Enclave Verified")).toBeVisible({ timeout: 15_000 })
+
+      // Upload the bad file
+      await uploadFileViaInput(page, "file-input", badPdfPath)
+
+      // Should show an error
+      await expect(page.getByText("Unsupported file type", { exact: false })).toBeVisible({
+        timeout: 10_000,
+      })
+
+      // Click Try Again
+      await page.getByRole("button", { name: /Try Again|Dismiss error/i }).click()
+
+      // Upload area should be visible again
+      await expect(
+        page.getByRole("button", { name: "Upload contract document" })
+      ).toBeVisible({ timeout: 10_000 })
+    } finally {
+      try {
+        unlinkSync(badPdfPath)
+      } catch {
+        /* ignore */
+      }
     }
   })
 })

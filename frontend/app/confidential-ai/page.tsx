@@ -45,6 +45,7 @@ import { Markdown } from "@/components/markdown"
 import { cn } from "@/lib/utils"
 import { createSupabaseBrowserClient } from "@/lib/supabase/client"
 import { isAuthSessionMissingError } from "@/lib/supabase/errors"
+import { ATTESTATION_TEST_MODE } from "@/lib/test-mode"
 
 
 type Message = {
@@ -177,12 +178,6 @@ function generateUUID(): string {
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20, 32)}`
 }
 
-
-// Test mode can ONLY be activated in non-production builds (dev/test)
-// This ensures the bypass code is dead code in production builds
-const ATTESTATION_TEST_MODE =
-  process.env.NODE_ENV !== "production" &&
-  process.env.NEXT_PUBLIC_ATTESTATION_TEST_MODE === "true"
 
 function ConfidentialAIContent() {
   const envProviderApiBase = normalize(confidentialChatConfig.providerApiBase)

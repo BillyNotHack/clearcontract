@@ -13,11 +13,7 @@ import {
   getAtlasProxyUrl,
   deriveTargetHost,
 } from "@/lib/atlas-client";
-
-// Test mode can ONLY be activated in non-production builds (dev/test).
-const ATTESTATION_TEST_MODE =
-  process.env.NODE_ENV !== "production" &&
-  process.env.NEXT_PUBLIC_ATTESTATION_TEST_MODE === "true";
+import { ATTESTATION_TEST_MODE } from "@/lib/test-mode";
 
 export default function BatchPage() {
   const { attestation, isVerified, retry } = useAttestation();

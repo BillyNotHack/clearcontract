@@ -35,7 +35,6 @@ function generatePdf() {
   ].join("\n")
 
   // Build a minimal valid PDF 1.4 document
-  const objects = []
   let offset = 0
   const xrefOffsets = []
 
@@ -101,85 +100,74 @@ function generatePdf() {
 }
 
 // --- Minimal valid DOCX ---
-function generateDocx() {
+async function generateDocx() {
   // A DOCX is a ZIP containing XML files. We'll use the docx library.
-  // Since this is a simple script, we'll create a minimal DOCX manually as a ZIP.
-  // Actually, let's use a simpler approach: create it with the docx npm package.
-
   // The docx package is already in project dependencies.
-  // But since this is an ES module script, let's build a minimal valid DOCX by hand.
-  // A DOCX is a ZIP with specific structure.
 
-  // For simplicity, let's create the DOCX using the built-in JSZip-like approach.
-  // Actually, the simplest way is to use the project's docx dependency.
+  const { Document, Packer, Paragraph, TextRun, HeadingLevel } = await import("docx")
 
-  // Import docx
-  import("docx").then(async (docxLib) => {
-    const { Document, Packer, Paragraph, TextRun, HeadingLevel } = docxLib
-
-    const doc = new Document({
-      sections: [
-        {
-          properties: {},
-          children: [
-            new Paragraph({
-              children: [new TextRun({ text: "COMMERCIAL LEASE AGREEMENT", bold: true })],
-              heading: HeadingLevel.HEADING_1,
-            }),
-            new Paragraph({
-              children: [
-                new TextRun(
-                  "This Commercial Lease Agreement is entered into as of January 1, 2025, by and between Landlord Corp and Tenant LLC."
-                ),
-              ],
-            }),
-            new Paragraph({
-              children: [new TextRun({ text: "Section 1: Premises", bold: true })],
-              heading: HeadingLevel.HEADING_2,
-            }),
-            new Paragraph({
-              children: [
-                new TextRun(
-                  "Landlord hereby leases to Tenant the premises located at 123 Main Street, Suite 400, for a term of five (5) years commencing on February 1, 2025."
-                ),
-              ],
-            }),
-            new Paragraph({
-              children: [new TextRun({ text: "Section 2: Rent", bold: true })],
-              heading: HeadingLevel.HEADING_2,
-            }),
-            new Paragraph({
-              children: [
-                new TextRun(
-                  "Tenant shall pay base rent of $5,000 per month, with annual escalations of 5% per year. Late payments shall incur a penalty of 15% of the monthly rent."
-                ),
-              ],
-            }),
-            new Paragraph({
-              children: [new TextRun({ text: "Section 3: Maintenance", bold: true })],
-              heading: HeadingLevel.HEADING_2,
-            }),
-            new Paragraph({
-              children: [
-                new TextRun(
-                  "Tenant shall be responsible for all maintenance, repairs, and improvements to the premises, including structural repairs and HVAC system replacement."
-                ),
-              ],
-            }),
-          ],
-        },
-      ],
-    })
-
-    const buffer = await Packer.toBuffer(doc)
-    writeFileSync(join(__dirname, "sample-lease.docx"), buffer)
-    console.log("Created sample-lease.docx")
+  const doc = new Document({
+    sections: [
+      {
+        properties: {},
+        children: [
+          new Paragraph({
+            children: [new TextRun({ text: "COMMERCIAL LEASE AGREEMENT", bold: true })],
+            heading: HeadingLevel.HEADING_1,
+          }),
+          new Paragraph({
+            children: [
+              new TextRun(
+                "This Commercial Lease Agreement is entered into as of January 1, 2025, by and between Landlord Corp and Tenant LLC."
+              ),
+            ],
+          }),
+          new Paragraph({
+            children: [new TextRun({ text: "Section 1: Premises", bold: true })],
+            heading: HeadingLevel.HEADING_2,
+          }),
+          new Paragraph({
+            children: [
+              new TextRun(
+                "Landlord hereby leases to Tenant the premises located at 123 Main Street, Suite 400, for a term of five (5) years commencing on February 1, 2025."
+              ),
+            ],
+          }),
+          new Paragraph({
+            children: [new TextRun({ text: "Section 2: Rent", bold: true })],
+            heading: HeadingLevel.HEADING_2,
+          }),
+          new Paragraph({
+            children: [
+              new TextRun(
+                "Tenant shall pay base rent of $5,000 per month, with annual escalations of 5% per year. Late payments shall incur a penalty of 15% of the monthly rent."
+              ),
+            ],
+          }),
+          new Paragraph({
+            children: [new TextRun({ text: "Section 3: Maintenance", bold: true })],
+            heading: HeadingLevel.HEADING_2,
+          }),
+          new Paragraph({
+            children: [
+              new TextRun(
+                "Tenant shall be responsible for all maintenance, repairs, and improvements to the premises, including structural repairs and HVAC system replacement."
+              ),
+            ],
+          }),
+        ],
+      },
+    ],
   })
+
+  const buffer = await Packer.toBuffer(doc)
+  writeFileSync(join(__dirname, "sample-lease.docx"), buffer)
+  console.log("Created sample-lease.docx")
 }
 
 generatePdf()
-generateDocx()
 generateServiceAgreementPdf()
+await generateDocx()
 
 // --- Minimal valid PDF with service agreement text (second PDF fixture) ---
 function generateServiceAgreementPdf() {
@@ -203,7 +191,6 @@ function generateServiceAgreementPdf() {
     "twelve (12) months preceding the claim.",
   ].join("\n")
 
-  const objects = []
   let offset = 0
   const xrefOffsets = []
 
