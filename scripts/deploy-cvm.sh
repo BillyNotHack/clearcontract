@@ -16,6 +16,11 @@
 
 set -euo pipefail
 
+if ((BASH_VERSINFO[0] < 4)); then
+  echo "ERROR: bash 4+ required for associative arrays. Install via: brew install bash" >&2
+  exit 1
+fi
+
 # ---------------------------------------------------------------------------
 # Configuration
 # ---------------------------------------------------------------------------
@@ -36,7 +41,7 @@ declare -A IMAGE_MAP=(
 # We only record its digest from the compose file.
 
 # CVM endpoint (override with CVM_HOST env var)
-CVM_HOST="${CVM_HOST:-https://clearcontract.concrete-security.com}"
+CVM_HOST="${CVM_HOST:-https://vllm.concrete-security.com}"
 
 # ---------------------------------------------------------------------------
 # CLI flags
@@ -141,7 +146,7 @@ else
 fi
 
 # Always read the vllm digest from the compose file (not built locally)
-vllm_digest=$(grep -oP 'vllm-openai@\Ksha256:[a-f0-9]+' "$COMPOSE_FILE" || true)
+vllm_digest=$(grep -o 'vllm-openai@sha256:[a-f0-9]*' "$COMPOSE_FILE" | sed 's/.*@//' || true)
 if [[ -n "$vllm_digest" ]]; then
   DIGESTS[vllm]="$vllm_digest"
   info "vLLM digest (from compose): ${vllm_digest}"

@@ -28,7 +28,7 @@ This document covers the full production deployment of ClearContract: CVM servic
 | **Vercel** | Project linked to the `frontend/` directory; team access configured |
 | **Supabase** | Production project with auth, RLS policies, and audit logging enabled |
 | **Stripe** | Live-mode API keys, webhook endpoint configured, price IDs created |
-| **DNS** | `clearcontract.concrete-security.com` pointing to the Phala CVM host |
+| **DNS** | `vllm.concrete-security.com` pointing to the Phala CVM host |
 
 ### Tools (local machine)
 
@@ -138,19 +138,19 @@ Flags:
 
 ```bash
 # Health check
-curl -sf https://clearcontract.concrete-security.com/health
+curl -sf https://vllm.concrete-security.com/health
 
 # Attestation quote
 curl -sf -X POST \
   -H "Content-Type: application/json" \
   -d '{"report_data": "0000000000000000000000000000000000000000000000000000000000000000"}' \
-  https://clearcontract.concrete-security.com/tdx_quote | jq .success
+  https://vllm.concrete-security.com/tdx_quote | jq .success
 
 # Model availability
-curl -sf https://clearcontract.concrete-security.com/v1/models | jq .data[0].id
+curl -sf https://vllm.concrete-security.com/v1/models | jq .data[0].id
 
 # Model hash
-curl -sf https://clearcontract.concrete-security.com/model-hash | jq .
+curl -sf https://vllm.concrete-security.com/model-hash | jq .
 ```
 
 ---
@@ -185,7 +185,7 @@ Manually compare RTMR3 against an independent calculation:
 
 ```bash
 python3 scripts/calc_rtmr3.py by-tee \
-  --attestation-url https://clearcontract.concrete-security.com/tdx_quote \
+  --attestation-url https://vllm.concrete-security.com/tdx_quote \
   --show-components
 ```
 
@@ -197,7 +197,7 @@ The output should match the `rtmr3` value in the generated policy file.
 
 ### Step 1: Set environment variables
 
-In the Vercel dashboard (or via CLI), set all variables from `frontend/.env.production`:
+In the Vercel dashboard (or via CLI), set all variables from `frontend/.env.production.example`:
 
 ```bash
 # Via Vercel CLI
@@ -205,8 +205,8 @@ cd frontend
 vercel env add NEXT_PUBLIC_SUPABASE_URL production
 vercel env add NEXT_PUBLIC_SUPABASE_ANON_KEY production
 vercel env add SUPABASE_SERVICE_ROLE_KEY production
-vercel env add NEXT_PUBLIC_ATTESTATION_BASE_URL production  # https://clearcontract.concrete-security.com
-vercel env add NEXT_PUBLIC_VLLM_BASE_URL production          # https://clearcontract.concrete-security.com
+vercel env add NEXT_PUBLIC_ATTESTATION_BASE_URL production  # https://vllm.concrete-security.com
+vercel env add NEXT_PUBLIC_VLLM_BASE_URL production          # https://vllm.concrete-security.com
 vercel env add NEXT_PUBLIC_VLLM_MODEL production             # openai/gpt-oss-120b
 vercel env add NEXT_PUBLIC_ATLAS_PROXY_URL production
 vercel env add FORM_TOKEN_SECRET production
@@ -268,7 +268,7 @@ Run through every item before declaring the deployment complete.
 
 ### Infrastructure
 
-- [ ] DNS resolves `clearcontract.concrete-security.com` to CVM host
+- [ ] DNS resolves `vllm.concrete-security.com` to CVM host
 - [ ] TLS certificate valid and auto-renewing (Let's Encrypt)
 - [ ] HTTP-to-HTTPS redirect working
 - [ ] All CVM services healthy (`/health` returns 200)
@@ -342,7 +342,7 @@ docker compose -f cvm/docker-compose.yml logs -f vllm
 curl -v -X POST \
   -H "Content-Type: application/json" \
   -d '{"report_data": "0000000000000000000000000000000000000000000000000000000000000000"}' \
-  https://clearcontract.concrete-security.com/tdx_quote
+  https://vllm.concrete-security.com/tdx_quote
 
 # Check attestation service logs
 docker compose -f cvm/docker-compose.yml logs attestation-service --tail=50
@@ -381,7 +381,7 @@ Fix: redeploy with `deploy-cvm.sh` and regenerate the policy with `generate-poli
 
 ```bash
 # Check certificate status
-openssl s_client -connect clearcontract.concrete-security.com:443 -servername clearcontract.concrete-security.com < /dev/null 2>/dev/null | openssl x509 -noout -dates
+openssl s_client -connect vllm.concrete-security.com:443 -servername vllm.concrete-security.com < /dev/null 2>/dev/null | openssl x509 -noout -dates
 
 # Force certificate renewal
 docker compose -f cvm/docker-compose.yml exec nginx-cert-manager certbot renew --force-renewal

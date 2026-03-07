@@ -30,7 +30,7 @@ CVM_DIR="${REPO_ROOT}/cvm"
 COMPOSE_FILE="${CVM_DIR}/docker-compose.yml"
 POLICY_TEMPLATE="${CVM_DIR}/clearcontract-policy.json"
 DEFAULT_OUTPUT="${CVM_DIR}/clearcontract-policy.json"
-DEFAULT_ATTESTATION_URL="https://clearcontract.concrete-security.com/tdx_quote"
+DEFAULT_ATTESTATION_URL="https://vllm.concrete-security.com/tdx_quote"
 
 # ---------------------------------------------------------------------------
 # CLI flags
@@ -174,7 +174,7 @@ info "=== Step 4: Read image digests from docker-compose.yml ==="
 extract_digest() {
   local image_name="$1"
   local digest
-  digest=$(grep -oP "${image_name}@\Ksha256:[a-f0-9]+" "$COMPOSE_FILE" || true)
+  digest=$(grep -o "${image_name}@sha256:[a-f0-9]*" "$COMPOSE_FILE" | sed 's/.*@//' || true)
   if [[ -z "$digest" ]]; then
     warn "Could not find digest for ${image_name} in docker-compose.yml"
     digest=""
