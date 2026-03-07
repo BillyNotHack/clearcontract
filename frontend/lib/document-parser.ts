@@ -37,7 +37,6 @@ function inferMimeType(fileName: string): string {
 
 /**
  * Parse a PDF file using pdf.js Web Worker.
- * Reuses the existing pdf.ts loadPdfjs pattern from Umbra.
  */
 async function parsePdf(file: File): Promise<ParsedDocument> {
   const arrayBuffer = await file.arrayBuffer();
