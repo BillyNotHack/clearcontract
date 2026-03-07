@@ -40,6 +40,7 @@ export async function POST(request: Request) {
     const result = await createCheckoutSession({
       customerId: usageRow?.stripe_customer_id ?? null,
       customerEmail: userData.user.email ?? "",
+      userId: userData.user.id,
       plan,
       successUrl: `${origin}/settings?checkout=success`,
       cancelUrl: `${origin}/settings?checkout=cancelled`,

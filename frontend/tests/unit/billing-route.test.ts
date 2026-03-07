@@ -106,11 +106,12 @@ describe("POST /api/billing", () => {
     const data = await response.json()
     expect(data.url).toBe("https://checkout.stripe.com/session/cs_test_123")
 
-    // Verify the checkout was called with existing customer ID
+    // Verify the checkout was called with existing customer ID and user ID
     expect(mockCreateCheckoutSession).toHaveBeenCalledWith(
       expect.objectContaining({
         customerId: "cus_123",
         customerEmail: "test@example.com",
+        userId: "user-1",
         plan: "per_doc",
       })
     )
@@ -137,6 +138,7 @@ describe("POST /api/billing", () => {
       expect.objectContaining({
         customerId: null,
         customerEmail: "new@example.com",
+        userId: "user-2",
         plan: "unlimited",
       })
     )

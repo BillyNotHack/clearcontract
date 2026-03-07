@@ -13,6 +13,7 @@ export type CheckoutPlan = "per_doc" | "unlimited"
 export type CreateCheckoutSessionParams = {
   customerId: string | null
   customerEmail: string
+  userId: string
   plan: CheckoutPlan
   successUrl: string
   cancelUrl: string
@@ -51,6 +52,7 @@ export async function createCheckoutSession(
     ...(params.customerId
       ? { customer: params.customerId }
       : { customer_email: params.customerEmail }),
+    client_reference_id: params.userId,
     success_url: params.successUrl,
     cancel_url: params.cancelUrl,
     metadata: {

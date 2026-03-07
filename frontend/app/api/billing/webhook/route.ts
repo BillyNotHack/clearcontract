@@ -44,38 +44,64 @@ export async function POST(request: Request) {
 }
 
 async function handleCheckoutCompleted(session: Record<string, unknown>) {
-  const customerEmail = session.customer_email as string | undefined
+  const clientReferenceId = session.client_reference_id as string | undefined
+  const customerEmail =
+    (session.customer_email as string | undefined) ??
+    ((session.customer_details as Record<string, unknown> | undefined)?.email as
+      | string
+      | undefined) ??
+    null
   const customerId = session.customer as string | undefined
   const metadata = session.metadata as Record<string, string> | undefined
   const plan = metadata?.plan as string | undefined
 
-  if (!customerEmail || !plan) {
-    console.warn("checkout.session.completed missing customer_email or plan metadata", {
-      customerEmail,
-      plan,
-    })
+  if (!plan) {
+    console.warn("checkout.session.completed missing plan metadata", { plan })
     return
   }
 
   const tier: SubscriptionTier = plan === "unlimited" ? "unlimited" : "per_doc"
   const supabase = createSupabaseServiceRoleClient()
 
-  // Look up the user by email to get their user_id
-  const { data: users, error: listError } = await supabase.auth.admin.listUsers()
-  if (listError) {
-    throw new Error(`Failed to list users: ${listError.message}`)
-  }
+  // Resolve the Supabase user ID — prefer client_reference_id (set during checkout),
+  // fall back to paginated email lookup for legacy sessions.
+  let userId: string | undefined = clientReferenceId
 
-  const user = users.users.find((u) => u.email === customerEmail)
-  if (!user) {
-    console.warn("No user found for email from Stripe checkout:", customerEmail)
-    return
+  if (!userId) {
+    if (!customerEmail) {
+      console.warn("checkout.session.completed has neither client_reference_id nor email")
+      return
+    }
+
+    // Paginated scan — avoids loading all users into memory at once
+    let page = 1
+    const perPage = 50
+    while (!userId) {
+      const { data: pageData, error: pageError } = await supabase.auth.admin.listUsers({
+        page,
+        perPage,
+      })
+      if (pageError) throw new Error(`Failed to list users: ${pageError.message}`)
+      const match = pageData.users.find((u) => u.email === customerEmail)
+      if (match) {
+        userId = match.id
+      } else if (pageData.users.length < perPage) {
+        break // No more pages
+      } else {
+        page++
+      }
+    }
+
+    if (!userId) {
+      console.warn("No user found for email from Stripe checkout:", customerEmail)
+      return
+    }
   }
 
   // Upsert user_usage row
   const { error: upsertError } = await supabase.from("user_usage").upsert(
     {
-      user_id: user.id,
+      user_id: userId,
       subscription_tier: tier,
       stripe_customer_id: customerId ?? null,
       updated_at: new Date().toISOString(),

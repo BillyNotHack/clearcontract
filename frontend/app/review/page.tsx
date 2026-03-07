@@ -8,6 +8,7 @@ import { useRedlineDecisions } from "@/hooks/use-redline-decisions";
 import { AttestationIndicator } from "@/components/attestation-indicator";
 import { DocumentUpload } from "@/components/document-upload";
 import { ReviewLayout } from "@/components/review-layout";
+import { SubscriptionGate } from "@/components/subscription-gate";
 import {
   createAtlasClient,
   getPolicy,
@@ -89,53 +90,55 @@ export default function ReviewPage() {
 
         <AttestationIndicator attestation={attestation} onRetry={retry} />
 
-        <DocumentUpload
-          isVerified={isVerified}
-          state={upload.state}
-          error={upload.error}
-          document={upload.document}
-          onFile={handleFileUploaded}
-          onReset={upload.reset}
-        />
+        <SubscriptionGate>
+          <DocumentUpload
+            isVerified={isVerified}
+            state={upload.state}
+            error={upload.error}
+            document={upload.document}
+            onFile={handleFileUploaded}
+            onReset={upload.reset}
+          />
 
-        {/* Analysis trigger */}
-        {upload.state === "done" && upload.document && !analysis.isAnalyzing && !analysis.result && (
-          <div className="text-center">
-            <button
-              onClick={handleAnalyze}
-              className="rounded-lg bg-blue-600 px-6 py-3 text-sm font-medium text-white hover:bg-blue-700"
-            >
-              Analyze Contract
-            </button>
-          </div>
-        )}
+          {/* Analysis trigger */}
+          {upload.state === "done" && upload.document && !analysis.isAnalyzing && !analysis.result && (
+            <div className="text-center">
+              <button
+                onClick={handleAnalyze}
+                className="rounded-lg bg-blue-600 px-6 py-3 text-sm font-medium text-white hover:bg-blue-700"
+              >
+                Analyze Contract
+              </button>
+            </div>
+          )}
 
-        {/* Analysis progress */}
-        {analysis.isAnalyzing && analysis.progress && (
-          <div className="text-center" role="status" aria-live="polite">
-            <span
-              className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-blue-200 border-t-blue-600"
-              aria-hidden="true"
-            />
-            <p className="mt-2 text-sm text-gray-600">
-              Analyzing document... ({analysis.progress.tokensReceived} chunks received)
-            </p>
-          </div>
-        )}
+          {/* Analysis progress */}
+          {analysis.isAnalyzing && analysis.progress && (
+            <div className="text-center" role="status" aria-live="polite">
+              <span
+                className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-blue-200 border-t-blue-600"
+                aria-hidden="true"
+              />
+              <p className="mt-2 text-sm text-gray-600">
+                Analyzing document... ({analysis.progress.tokensReceived} chunks received)
+              </p>
+            </div>
+          )}
 
-        {/* Analysis error */}
-        {analysis.error && (
-          <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-center">
-            <p className="text-sm font-medium text-red-800">Analysis Error</p>
-            <p className="mt-1 text-sm text-red-600">{analysis.error}</p>
-            <button
-              onClick={handleAnalyze}
-              className="mt-3 text-sm text-red-700 underline hover:text-red-900"
-            >
-              Retry
-            </button>
-          </div>
-        )}
+          {/* Analysis error */}
+          {analysis.error && (
+            <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-center">
+              <p className="text-sm font-medium text-red-800">Analysis Error</p>
+              <p className="mt-1 text-sm text-red-600">{analysis.error}</p>
+              <button
+                onClick={handleAnalyze}
+                className="mt-3 text-sm text-red-700 underline hover:text-red-900"
+              >
+                Retry
+              </button>
+            </div>
+          )}
+        </SubscriptionGate>
 
         {/* Footer disclaimer */}
         <p className="text-center text-xs text-gray-400">
