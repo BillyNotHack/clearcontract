@@ -1,208 +1,193 @@
-# ClearContract — Confidential AI Frontend
+# ClearContract Frontend
 
-ClearContract is a secure workspace for routing sensitive documents into a trusted execution environment (TEE). This repository contains the entire Next.js 15 application, Supabase-backed authentication, API routes, PDF tooling, and the Playwright/Vitest test suites.
+Next.js 16 application for AI-powered legal document analysis in a hardware-attested enclave. This is the browser-facing half of [ClearContract](../README.md) — it handles document upload, attestation verification, contract analysis display, redline decisions, exports, and billing.
 
 ## Application surfaces
 
-### Landing page (`app/page.tsx`)
-- Hero prompt + attachment form stores the initial context in `sessionStorage` so the confidential workspace can replay it.
-- Trust badges and the security flow diagram highlight platform credibility.
-- Floating `FeedbackButton` submits through `/api/feedback`, reusing the same anti-bot protections as the auth surface.
+### Contract review (`app/review/page.tsx`)
+- Upload PDF or DOCX documents for clause-by-clause risk analysis
+- Documents are parsed client-side (pdf.js for PDFs, mammoth for DOCX)
+- Analysis streamed from vLLM over an attested TLS channel (Atlas WASM)
+- Three-tab review layout: Summary (markdown risk report), Redlines (accept/reject/modify per clause), Risk Report (sortable clause table with severity badges)
+- Download menu: PDF report, clean DOCX, redlined DOCX
+- `SubscriptionGate` enforces billing limits before upload
 
-### Team page (`app/team/page.tsx`)
-- Displays the team members and advisory board with links to LinkedIn profiles.
+### Batch processing (`app/batch/page.tsx`)
+- Upload multiple documents for sequential analysis
+- Processing queue with per-document status, progress tracking, and abort support
+- Results dashboard with aggregated statistics
+- Export as CSV or ZIP (all document reports)
+- State persisted to localStorage (without document plaintext) for resume on page reload
+
+### Settings (`app/settings/page.tsx`)
+- Current plan display and usage statistics
+- Upgrade options (per-document or unlimited subscription)
+- GDPR account deletion with multi-step confirmation
+
+### Landing page (`app/page.tsx`)
+- Hero with prompt + attachment form; stores initial context in `sessionStorage` for handoff to the review page
+- Trust badges and security flow diagram
+- Floating feedback button (`/api/feedback`)
+
+### Authentication
+- `/sign-in` — Supabase email/password form
+- `middleware.ts` refreshes sessions on every request
+- `SupabaseAuthListener` syncs auth state between SSR and client
 
 ### Confidential AI workspace (`app/confidential-ai/page.tsx`)
-- Streaming chat client with reasoning panel, cache salt input, file uploads (text + PDFs via `public/pdfjs`/`workers/pdf.worker.ts`), and transcript controls.
-- Provider settings are kept entirely in the browser (localStorage for base/model/label, sessionStorage for bearer tokens) and proxied through `/api/chat/completions` so secrets never touch the server code.
-- RA-TLS (Remote Attestation TLS) establishes a cryptographically verified connection to the TEE via WebSocket proxy. The WASM-based `ratls-wasm` library performs TLS handshake and attestation verification entirely in the browser.
-- The UI blocks prompts until RA-TLS connection is established and attestation verification succeeds, showing TEE type and TCB status.
-- Optional guest throttling (`NEXT_PUBLIC_CONFIDENTIAL_ENABLE_GUEST_LIMITS`) limits anonymous visitors to a single session before requiring Supabase auth.
+- Streaming chat client with reasoning panel, cache salt, file uploads
+- Provider settings in browser storage (localStorage for base/model, sessionStorage for tokens)
+- Proxied through `/api/chat/completions`
 
-### Authentication flows
-- `/sign-in` renders the Supabase email/password form.
-- `middleware.ts` and `SupabaseAuthListener` keep SSR and client state aligned so protected routes know when a user signs in or out.
+## Stack
 
-### API routes & helpers
-- `/api/chat/completions` proxies OpenAI-compatible streaming requests to the configured provider while enforcing HTTPS/loopback hosts.
-- `/api/feedback` and `/api/form-token` provide intake and signed form tokens with strict origin/content-type checks, rate limiting, and signed HMAC tokens.
-
-## Stack & tooling
-- Next.js 15 (app router) + React 19, TypeScript strict mode, and the `"@/*"` path alias.
-- Tailwind 3.4 + Radix/shadcn UI + `geist`. Theme tokens live in `styles/globals.css`.
-- Supabase (`@supabase/ssr` + `@supabase/supabase-js`) for auth and magic links.
-- PDF ingestion powered by pdf.js assets checked in under `public/pdfjs` with a dedicated worker in `workers/pdf.worker.ts`.
-- Email delivery through Resend with HTML/text templates in `lib/email/templates/`.
-- Tooling: pnpm 10.15.1, Vitest, Playwright, and `next lint`.
+- **Next.js 16** (app router) + **React 19**, TypeScript strict mode, `@/*` path alias
+- **Tailwind 3.4** + Radix/shadcn UI + Geist font. Theme tokens in `styles/globals.css`
+- **Supabase** (`@supabase/ssr` + `@supabase/supabase-js`) for auth and database
+- **Stripe** for billing (checkout sessions, webhooks, subscription lifecycle)
+- **Atlas WASM** (`@concrete-security/atlas-wasm`) for aTLS connections to the TEE
+- **pdf.js** for PDF parsing, **mammoth** for DOCX parsing
+- **jsPDF** + **jspdf-autotable** for PDF report generation, **docx** for DOCX export
+- **pnpm 10.15.1**, Vitest, Playwright, `next lint`
 
 ## Repository layout
 
 | Path | Description |
 | --- | --- |
-| `app/` | Route tree for marketing pages, confidential workspace, auth, admin console, and all API handlers. |
-| `components/` | Shared UI primitives (`feedback-button`, `markdown`, `chunk-recovery`, `supabase-auth-listener`, etc.). |
-| `hooks/` | Reusable hooks (currently `use-form-token`). |
-| `lib/` | Supabase helpers, chat proxy logic, RA-TLS client wrapper, email templates, security helpers, and the ClearContract system prompt. |
-| `ratls-wasm/` | Local copy of the RA-TLS WASM package (gitignored, copied from `../ratls/wasm/pkg` during build). |
-| `public/` | Static assets (logos, pdf.js distribution, testimonial portraits). |
-| `scripts/` | Tooling helpers for local experiments and diagnostics. |
-| `supabase/` | SQL schema, indexes, enums, and policies. |
-| `tests/` | `tests/unit` (Vitest suites) and `tests/e2e` (Playwright). |
-| `workers/` | Standalone workers (pdf.js worker). |
-| `Makefile` | Helper targets for install/dev/test/build workflows. |
+| `app/` | Route tree: landing, review, batch, settings, auth, confidential-ai, API routes |
+| `app/api/billing/` | Stripe checkout session creation and webhook handler |
+| `app/api/account/delete/` | GDPR account deletion endpoint |
+| `app/api/feedback/` | Feedback intake with anti-bot protections |
+| `components/` | Review layout, attestation indicator, document upload, subscription gate, redline cards, export menu, batch UI |
+| `hooks/` | `use-attestation`, `use-analysis`, `use-document-upload`, `use-batch-processing`, `use-redline-decisions`, `use-subscription`, `use-form-token` |
+| `lib/atlas-client.ts` | Atlas WASM wrapper: aTLS client creation, proxy URL, target host derivation, policy parsing |
+| `lib/analysis-client.ts` | Streaming analysis client: sends document text to vLLM, parses structured JSON response |
+| `lib/billing/` | Stripe client wrapper (`stripe-client.ts`) and shared constants (`constants.ts`, `FREE_TIER_LIMIT = 3`) |
+| `lib/export/` | Export engines: `pdf-report.ts`, `docx-clean.ts`, `docx-redlined.ts`, `batch-export.ts` |
+| `lib/types/` | TypeScript types: `analysis.ts`, `attestation.ts`, `batch.ts`, `document.ts`, `export.ts` |
+| `lib/security/` | Form tokens, rate limiting, origin checks |
+| `lib/supabase/` | Supabase client factories (browser, server, route handler, service role) |
+| `lib/test-mode.ts` | Shared `ATTESTATION_TEST_MODE` constant (guards `NODE_ENV !== "production"`) |
+| `supabase/` | SQL schema with `user_usage` table, indexes, and RLS policies |
+| `tests/unit/` | Vitest suites (~250 test cases) |
+| `tests/e2e/` | Playwright tests (~31 tests): review flow, batch, export, attestation, performance |
+| `tests/fixtures/` | Sample PDF/DOCX files for E2E tests |
 
 ## Getting started
 
 ### 1. Install dependencies
+
 ```bash
 pnpm install
 ```
-pnpm is pinned in `package.json`. The Makefile falls back to npm, but pnpm matches CI.
 
 ### 2. Configure environment
+
 ```bash
-cp .env.example .env.local
+cp .env.production.example .env.local
 ```
-Fill in the variables below. Generate a strong `FORM_TOKEN_SECRET`, e.g. `openssl rand -hex 32`. Never commit `.env.local`.
+
+Required variables:
+
+| Variable | Description |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anonymous key |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase service role key (server-side only) |
+| `FORM_TOKEN_SECRET` | HMAC key for form tokens (`openssl rand -hex 32`) |
+
+Optional (for full functionality):
+
+| Variable | Description |
+| --- | --- |
+| `NEXT_PUBLIC_ATTESTATION_BASE_URL` | Attestation service URL (e.g., `https://vllm.concrete-security.com`) |
+| `NEXT_PUBLIC_VLLM_BASE_URL` | Default vLLM provider URL |
+| `NEXT_PUBLIC_VLLM_MODEL` | Default model identifier |
+| `NEXT_PUBLIC_ATLAS_PROXY_URL` | Atlas aTLS proxy WebSocket URL |
+| `STRIPE_SECRET_KEY` | Stripe secret key (live or test) |
+| `STRIPE_WEBHOOK_SECRET` | Stripe webhook signing secret |
+| `STRIPE_PRICE_ID_PER_DOC` | Stripe price ID for per-document plan |
+| `STRIPE_PRICE_ID_UNLIMITED` | Stripe price ID for unlimited plan |
+| `NEXT_PUBLIC_ATTESTATION_TEST_MODE` | Set `true` for dev/test to skip DCAP verification |
 
 ### 3. Supabase setup
-1. Create a Supabase project and add `http://localhost:3000/auth/callback` plus the production domain to **Authentication → URL Configuration**.
-2. Record `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` in `.env.local`.
-3. Run `supabase/schema.sql` (SQL editor or `psql`) to create the database schema, indexes, and RLS policies.
-4. Seed at least one admin user and tag it with the `admin` role:
-   ```sql
-   update auth.users
-   set raw_app_meta_data = jsonb_set(coalesce(raw_app_meta_data, '{}'), '{roles}', '["admin"]'::jsonb, true)
-   where email = 'you@example.com';
-   ```
-5. Optional: tag beta users with `roles:["member"]` so they can sign in without consuming the guest session.
 
-### 4. Run the app locally
+1. Create a Supabase project; add `http://localhost:3000/auth/callback` to allowed redirect URLs
+2. Run `supabase/schema.sql` to create the database schema, `user_usage` table, indexes, and RLS policies
+3. Tag admin users: `update auth.users set raw_app_meta_data = jsonb_set(coalesce(raw_app_meta_data, '{}'), '{roles}', '["admin"]'::jsonb, true) where email = 'you@example.com';`
+
+### 4. Run locally
+
 ```bash
 pnpm dev --hostname 0.0.0.0 --port 3000
 ```
-Or use `make dev` / `make dev-open`. Visit `http://localhost:3000`.
+
+Visit `http://localhost:3000`.
 
 ### 5. Build for production
+
 ```bash
 pnpm build && pnpm start
 ```
-`pnpm start` respects `PORT` (or `make start PORT=4000`).
 
-### 6. Useful scripts
+## Testing
 
-| Command | Purpose |
+| Command | Description |
 | --- | --- |
-| `pnpm lint` | Runs `next lint` with the repo-specific ESLint overrides. |
-| `pnpm test:unit` | Executes Vitest specs under `tests/unit` (coverage in `test-results/unit/coverage`). |
-| `pnpm test:e2e` | Runs the Playwright suite (`tests/e2e/secure-chat.spec.ts`) against `http://127.0.0.1:3000`. |
-| `make test` | Convenience target that runs unit + e2e suites with the required env (`FORM_TOKEN_SECRET`, attestation test flags). |
-| `pnpm build` / `pnpm start` | Production build & runtime. |
+| `pnpm lint` | ESLint with repo-specific overrides |
+| `pnpm test:unit` | Vitest unit tests (coverage in `test-results/unit/coverage`) |
+| `pnpm test:e2e` | Playwright E2E tests (requires dev server on `http://127.0.0.1:3000`) |
+| `make test` | Full suite with required env vars (`FORM_TOKEN_SECRET`, attestation flags) |
 
-## Environment variables
+### E2E test structure
 
-### Core auth & origin
-| Name | Required | Description |
-| --- | --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL` | ✅ | Supabase project URL shared by browser, server components, and service-role clients. |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | ✅ | Public anon key for Supabase auth. |
-| `SUPABASE_SERVICE_ROLE_KEY` | ✅ | Needed by server routes (`/api/admin/*`). Keep it server-side only. |
-| `NEXT_PUBLIC_APP_URL` | Recommended | Canonical origin used for CSRF enforcement (`lib/security/origin.ts`) and activation links. |
-| `FORM_TOKEN_SECRET` | ✅ | HMAC key for signed form tokens (feedback). Required for `/api/form-token`. |
+- `single-document-review.spec.ts` — Happy path NDA upload through 4 redline decisions + downloads
+- `attestation-failure.spec.ts` — File validation, analysis errors, attestation flow
+- `batch-processing.spec.ts` — Multi-file upload, queue display, sequential processing
+- `export.spec.ts` — Review layout tabs, keyboard navigation, redline persistence
+- `performance.spec.ts` — Page load times
 
-### Confidential provider defaults
-| Name | Required | Description |
-| --- | --- | --- |
-| `NEXT_PUBLIC_VLLM_BASE_URL` | Optional | Default provider base URL shown in the provider settings card. |
-| `NEXT_PUBLIC_VLLM_MODEL` | Optional | Default model identifier. |
-| `NEXT_PUBLIC_VLLM_PROVIDER_NAME` | Optional | Friendly provider name used in the UI badges. |
-| `NEXT_PUBLIC_DEFAULT_SYSTEM_PROMPT` | Optional | Overrides `lib/system-prompt.ts` without editing the file. |
-| `NEXT_PUBLIC_DEFAULT_MAX_TOKENS` | Optional | Default `max_tokens` (defaults to 4098). |
-| `NEXT_PUBLIC_DEFAULT_TEMPERATURE` | Optional | Default `temperature` (defaults to 0.7). |
+E2E tests use `NEXT_PUBLIC_ATTESTATION_TEST_MODE=true` and mock the analysis endpoint via Playwright route interception. The mock provider URL uses `https://e2e-vllm.test` (not localhost) because Playwright can only intercept non-localhost requests.
 
-### RA-TLS & attestation
-| Name | Required | Description |
-| --- | --- | --- |
-| `NEXT_PUBLIC_RATLS_PROXY_URL` | Required for live attestation | WebSocket proxy URL for RA-TLS connections (e.g., `wss://proxy.example.com`). The proxy bridges WebSocket to TCP for the TEE. |
-| `NEXT_PUBLIC_ATTESTATION_TEST_MODE` | Optional | When `true`, skips real attestation verification (used by Playwright). |
+## Architecture notes
 
-### Email & feedback
-| Name | Required | Description |
-| --- | --- | --- |
-| `RESEND_API_KEY` | Required to send mail | Used by `lib/email/resend.ts`. Without it, emails are skipped (logged in dev). |
-| `RESEND_FROM_EMAIL` | Optional | Overrides the default `Concrete Security <onboarding@resend.dev>` sender. |
-| `RESEND_TO_EMAIL_FEEDBACK` | ✅ if `/api/feedback` is enabled | Destination inbox for feedback submissions. |
+### aTLS connection flow
 
-### Runtime toggles
-| Name | Description |
-| --- | --- |
-| `NEXT_PUBLIC_CONFIDENTIAL_ENABLE_GUEST_LIMITS` | When `true`, anonymous visitors get a single confidential session before sign-in is required. |
+1. Browser loads Atlas WASM module (`@concrete-security/atlas-wasm`)
+2. Connects via WebSocket to the Atlas proxy (`NEXT_PUBLIC_ATLAS_PROXY_URL`)
+3. Proxy bridges WebSocket to TCP, forwarding raw bytes to the TEE
+4. WASM client performs TLS 1.3 handshake over the proxied connection
+5. Client fetches TDX quote and verifies attestation using DCAP
+6. On success, `onAttestation` callback receives `{ trusted, teeType, tcbStatus }`
+7. UI unblocks uploads and shows verified attestation badge
 
-## Supabase & authentication notes
-- Supabase clients (`lib/supabase/client.ts`, `server.ts`, `route-handler.ts`, `service-role.ts`) centralize initialization and fail early when envs are missing.
-- `middleware.ts` refreshes Supabase sessions for every request and applies the shared security headers defined in `next.config.mjs`.
-- `SupabaseAuthListener` posts auth state changes back to `/auth/callback` so server components and middleware stay in sync.
-- Form tokens rely on `useFormToken` + honeypot fields. Tokens expire in 10 minutes (`lib/security/form-token.ts`).
+### Analysis streaming
 
-## Confidential provider, chat, and RA-TLS
-- `lib/confidential-chat.ts` normalizes provider URLs, forces HTTPS/loopback hosts, injects the ClearContract system prompt, and streams SSE responses. Accepts an optional `fetchImpl` parameter for custom fetch implementations (e.g., RA-TLS fetch).
-- Provider metadata lives entirely in the browser (`localStorage` key `confidential-provider-settings-v1`, `sessionStorage` key `confidential-provider-token`). Clearing storage resets them.
-- `app/confidential-ai/page.tsx` supports reasoning streams (`reasoning_effort`), cache salts, per-message reasoning accordions, and a hex “cipher preview” before sending content.
-- Attachments (≤100 MB) are appended to the message content before dispatch, and PDFs are converted to text with pdf.js (loaded from `/pdfjs/*`).
-- Model output renders through `components/markdown.tsx`, which uses `remark-gfm` and `rehype-sanitize` plus custom copy buttons for code blocks.
+`lib/analysis-client.ts` sends the document text to vLLM's `/v1/chat/completions` endpoint via the attested fetch function. The response is a streaming SSE of JSON chunks that get accumulated and parsed into an `AnalysisResult` with clauses, risk scores, and redline suggestions.
 
-### RA-TLS architecture
-The RA-TLS (Remote Attestation TLS) flow provides cryptographically verified connections to TEE-hosted LLMs:
+### Export engines
 
-1. **`lib/ratls-client.ts`** wraps the `ratls-wasm` WASM module with lazy loading and browser-only execution. Key exports:
-   - `createRatlsClient(config, onAttestation)` - Creates a fetch-compatible function that performs RA-TLS handshake
-   - `getRatlsProxyUrl()` - Returns the configured proxy URL from `NEXT_PUBLIC_RATLS_PROXY_URL`
-   - `deriveTargetHost(baseUrl)` - Extracts host:port from provider URL
-   - `isRatlsConfigured()` - Checks if RA-TLS is enabled
-   - `parseAppComposeServices(policy)` - Parses docker-compose.yml from policy to extract service images
-   - `getImageUrl(image, digest?)` - Generates GHCR or Docker Hub links for container images
+All export happens client-side — no document content leaves the browser:
 
-2. **Connection flow:**
-   - Browser connects via WebSocket to the RA-TLS proxy (`NEXT_PUBLIC_RATLS_PROXY_URL`)
-   - Proxy bridges WebSocket to TCP, forwarding raw bytes to the TEE
-   - WASM client performs TLS 1.3 handshake over the proxied connection
-   - Client fetches TDX quote from TEE and verifies attestation using Intel DCAP
-   - On success, `onAttestation` callback receives `{ trusted, teeType, tcbStatus }`
+- **PDF report** (`lib/export/pdf-report.ts`) — jsPDF + autotable with risk summary and clause details
+- **Clean DOCX** (`lib/export/docx-clean.ts`) — Accepted redlines applied, rejected ones kept as-is
+- **Redlined DOCX** (`lib/export/docx-redlined.ts`) — Track-changes style with insertions/deletions
+- **Batch CSV** (`lib/export/batch-export.ts`) — Aggregated results across multiple documents
+- **Batch ZIP** (`lib/export/batch-export.ts`) — Individual PDF reports bundled
 
-3. **`ratls-wasm/`** contains the WASM package (local copy from `../ratls/wasm/pkg`). When published to npm, update import in `lib/ratls-client.ts`.
+### Billing flow
 
-4. **Security**: The proxy enforces an allowlist (`RATLS_PROXY_ALLOWLIST`) to prevent SSRF. All targets must be explicitly authorized.
+1. `use-subscription` hook reads `user_usage` from Supabase to determine tier and usage
+2. `SubscriptionGate` component blocks uploads when free tier (3 docs) is exhausted
+3. `/api/billing` creates Stripe checkout sessions with `client_reference_id` = Supabase user ID
+4. `/api/billing/webhook` handles `checkout.session.completed`, `customer.subscription.deleted`, `invoice.payment_failed`
+5. Webhook updates `user_usage` row in Supabase via service role client
 
-## Email and feedback flows
-- `/api/feedback` sanitizes payloads, enforces same-origin requests, validates emails, rate limits by IP, and requires signed form tokens.
-- Feedback submissions require `RESEND_TO_EMAIL_FEEDBACK` and fan out to both HTML + plaintext bodies for audit trail purposes.
+## Security
 
-## Security posture highlights
-- CSP, Referrer Policy, HSTS (prod), Permissions Policy, and other headers are defined in `next.config.mjs` and applied to every route.
-- The Confidential AI UI blocks messaging until RA-TLS connection is established and attestation verification succeeds; the connection status shows TEE type and TCB status.
-- API routes call `ensureSameOrigin`, `assertJsonRequest`, and `verifyFormToken` to mitigate CSRF and automated abuse.
-- `lib/security/rate-limit.ts` enforces in-memory rate limits (3 feedback requests/2 minutes/IP).
-- `ChunkRecovery` listens for chunk load failures and reloads the app once, keeping the UX resilient when a CDN evicts bundles.
-- Markdown rendering is sanitized, and copy-to-clipboard buttons avoid exposing raw HTML.
-
-## Testing & QA
-- `pnpm lint` – Next.js lint rules with repo-specific overrides (`eslint.config.mjs`).
-- `pnpm test:unit` – Vitest suites for core utilities.
-- `pnpm test:e2e` – Playwright suite that walks the landing page and confidential chat flow with mocked provider responses. Set `NEXT_PUBLIC_ATTESTATION_TEST_MODE=true` to skip real attestation verification.
-- `make test` – Runs unit + e2e suites with the required env flags (`FORM_TOKEN_SECRET`, Supabase anon key, etc.).
-
-## Deployment checklist
-1. Set all required env vars (Supabase, form token, provider defaults, RA-TLS proxy, Resend) in the hosting provider.
-2. Ensure `NEXT_PUBLIC_APP_URL` matches the production origin so CSRF checks pass and magic links point to the correct domain.
-3. Confirm the RA-TLS proxy is accessible and the TEE target is in its allowlist.
-4. Populate provider defaults so first-time visitors see sane values.
-5. Run `pnpm build` during CI and deploy the `.next` output (`pnpm start` in Node or Vercel’s build pipeline).
-6. Reset local `.env.local` when switching between staging/prod credentials to keep Playwright and Supabase sessions deterministic.
-
-## Operational tips
-- Hero prompt + attachments use the `hero-initial-message` and `hero-uploaded-files` keys in `sessionStorage`.
-- Provider defaults live in `localStorage` (`confidential-provider-settings-v1`). Delete that key to reset the workspace.
-- Update the ClearContract persona in `lib/system-prompt.ts` or via `NEXT_PUBLIC_DEFAULT_SYSTEM_PROMPT`.
-- Tailwind tokens are centralized in `styles/globals.css`. Prefer the CSS variables over hard-coded colors when creating new components.
-
-With the environment configured and Supabase ready, run `pnpm dev`, open `http://localhost:3000`, and walk through the entire ClearContract flow. Before opening a PR, run `pnpm lint`, `pnpm test:unit`, and `pnpm test:e2e` (or `make test`) to keep the quality gates green.
+- CSP, HSTS, Referrer Policy, Permissions Policy defined in `next.config.mjs`
+- API routes enforce same-origin checks, JSON content-type validation, and signed form tokens
+- Rate limiting: 3 feedback requests / 2 minutes / IP
+- Markdown rendering sanitized with `rehype-sanitize`
+- Test mode (`ATTESTATION_TEST_MODE`) guarded by `NODE_ENV !== "production"` — cannot activate in production builds
+- No document content stored in Supabase, Stripe metadata, Vercel logs, or localStorage (batch progress strips `originalText`)

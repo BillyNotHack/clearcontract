@@ -11,14 +11,22 @@ ClearContract is a Confidential AI platform—a production system that routes se
 ```
 clearcontract/
 ├── frontend/          # Next.js 16 app (React 19, TypeScript, Tailwind, shadcn/ui)
+│   ├── app/           # Route tree: landing, review, batch, settings, auth, API
+│   ├── components/    # UI: review layout, attestation, billing gate, exports, batch
+│   ├── hooks/         # attestation, analysis, batch, subscription, redline decisions
+│   ├── lib/           # Atlas aTLS client, analysis, billing, exports, types, security
+│   ├── tests/         # Vitest unit (~250 cases) + Playwright E2E (~31 tests)
+│   └── supabase/      # SQL schema, user_usage table, RLS policies
 ├── cvm/               # Confidential VM services (Python/FastAPI)
 │   ├── attestation-service/   # TDX attestation (FastAPI + dstack_sdk)
 │   ├── auth-service/          # Token-based auth (HTTP server)
 │   ├── cert-manager/          # Nginx + Let's Encrypt + EKM
-│   └── docker-compose.yml     # Service orchestration
+│   └── docker-compose.yml     # Production orchestration (SHA-256 pinned images)
 ├── monitoring/        # Prometheus + Grafana for vLLM metrics
+├── scripts/           # Deployment (deploy-cvm.sh, generate-policy.sh) + TDX utilities
 ├── docs/              # Architecture diagrams
-└── scripts/           # TDX utility scripts
+├── DEPLOYMENT.md      # Full production deployment guide
+└── CLAUDE.md          # This file
 ```
 
 ## Build & Development Commands
@@ -106,6 +114,10 @@ Use Conventional Commits: `feat(frontend): ...`, `fix(auth): ...`, `chore(cvm): 
 - `FORM_TOKEN_SECRET` — HMAC key for form tokens
 - `NEXT_PUBLIC_ATTESTATION_BASE_URL` — Attestation service URL
 - `NEXT_PUBLIC_VLLM_BASE_URL`, `NEXT_PUBLIC_VLLM_MODEL` — Default provider settings
+- `NEXT_PUBLIC_ATLAS_PROXY_URL` — Atlas aTLS proxy WebSocket URL
+- `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` — Stripe billing (server-side only)
+- `STRIPE_PRICE_ID_PER_DOC`, `STRIPE_PRICE_ID_UNLIMITED` — Stripe price IDs
+- `NEXT_PUBLIC_ATTESTATION_TEST_MODE` — Skip DCAP verification in dev/test (guarded by `NODE_ENV !== "production"`)
 
 ### CVM
 - `EKM_SHARED_SECRET` — HMAC key for EKM header validation (must match nginx and attestation service)
@@ -118,6 +130,17 @@ Use Conventional Commits: `feat(frontend): ...`, `fix(auth): ...`, `chore(cvm): 
 - E2E tests use `NEXT_PUBLIC_ATTESTATION_TEST_MODE=true` to skip real DCAP verification
 - CVM tests run against docker-compose stack; use `--dev` flag for development mode endpoints
 
+## Security Invariants
+
+These must hold at all times — any change that breaks them is a critical bug:
+
+1. **Plaintext only in browser + TEE** — no document content in Supabase, Stripe, Vercel logs, or server-side storage
+2. **Attestation gates data** — no data sent before DCAP verification succeeds; `isVerified` gates all uploads
+3. **No auto-accept redlines** — every redline defaults to `"pending"`; attorney must explicitly decide
+4. **Zero retention** — TEE memory cleared after session; batch localStorage strips `originalText`
+5. **Attestation failure blocks uploads** — UI disables all file inputs when attestation fails
+6. **Test mode production guard** — `ATTESTATION_TEST_MODE` checks `NODE_ENV !== "production"` in `lib/test-mode.ts`
+
 ## Workflow
 
 - Use the nearest `CLAUDE.md` when editing `frontend/` or `cvm/` — they have subproject-specific instructions.
@@ -125,6 +148,7 @@ Use Conventional Commits: `feat(frontend): ...`, `fix(auth): ...`, `chore(cvm): 
 - Run relevant checks after edits before finishing.
 - Add or update tests for behavior changes.
 - Keep changes local to the touched subproject; do not mix unrelated frontend/CVM/monitoring edits.
+- See [DEPLOYMENT.md](DEPLOYMENT.md) for production deployment procedures.
 
 ## Safety
 
