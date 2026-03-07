@@ -82,6 +82,16 @@ Collect these before starting. **Never commit real values to the repository.**
 - **auth-service** guards protected endpoints (metrics, model push) with bearer tokens.
 - **vllm** runs the legal analysis model inside the TEE with no external network access.
 
+### Deployment Portability
+
+ClearContract's CVM can run on any TDX-capable infrastructure — Phala Cloud is the current deployment target but not a hard dependency. The Shade framework provides portability across:
+
+- **Phala Cloud** (current production)
+- **Any TDX-capable bare metal** (self-hosted)
+- **Zama infrastructure** (coming — linked to Atlas)
+
+Switching providers requires only updating the CVM_HOST and DNS configuration. The Docker images, attestation policy, and CVM configuration are infrastructure-agnostic.
+
 ---
 
 ## CVM Deployment
@@ -122,16 +132,12 @@ The script will:
 2. **Push** them to GHCR with SHA-256 digests
 3. **Update** `docker-compose.yml` with the new digests (with confirmation)
 4. **Deploy** services via `docker compose up -d`
-5. **Push** the legal model to the CVM (one-time operation)
-6. **Record** the model hash from `/model-hash`
-7. **Disable** the `/push-model` endpoint permanently
 
 Flags:
 
 | Flag | Description |
 |------|-------------|
 | `--skip-build` | Skip Docker build and push (use existing images) |
-| `--skip-model-push` | Skip the model push step |
 | `--dry-run` | Print actions without executing |
 
 ### Step 4: Verify CVM services
@@ -148,9 +154,6 @@ curl -sf -X POST \
 
 # Model availability
 curl -sf https://vllm.concrete-security.com/v1/models | jq .data[0].id
-
-# Model hash
-curl -sf https://vllm.concrete-security.com/model-hash | jq .
 ```
 
 ---
@@ -273,7 +276,6 @@ Run through every item before declaring the deployment complete.
 - [ ] HTTP-to-HTTPS redirect working
 - [ ] All CVM services healthy (`/health` returns 200)
 - [ ] vLLM model loaded and responding (`/v1/models`)
-- [ ] `/push-model` endpoint permanently disabled
 
 ---
 
@@ -304,6 +306,30 @@ Run through every item before declaring the deployment complete.
 - [ ] vLLM responds within acceptable latency for contract analysis
 - [ ] Batch processing queue handles multiple documents without timeouts
 - [ ] Frontend Lighthouse score meets targets (Performance > 80, Accessibility 100)
+
+### Performance Baselines
+
+| Metric | Expected | Notes |
+|--------|----------|-------|
+| Generation throughput | ~200 tokens/sec | gpt-oss-120b on single GPU |
+| TEE cost premium | None | Intel TDX built into standard NVIDIA hardware |
+| Model load time | Up to 90 min | Initial cold start; healthcheck configured accordingly |
+| Max context length | 131,072 tokens | Configured via `--max-model-len` |
+
+### Compliance Notes
+
+- **Atlas audit:** Planned for end of Q2 2026. Until audited, Atlas WASM verification is the trust anchor for aTLS connections. Monitor https://github.com/concrete-security/atlas for audit results.
+- **FHE integration:** No visibility from Concrete Security. Hybrid TEE+FHE is not planned — TEE is the weaker link in such a design, so FHE would not add meaningful security.
+
+### Private OpenCode (Optional, Unverified)
+
+Developers can potentially use [Private OpenCode](https://github.com/concrete-security/private-opencode) as a TUI interface to the CVM. Configuration (once verified):
+
+1. Install Private OpenCode following its README
+2. Point it to the same CVM endpoint (`vllm.concrete-security.com`)
+3. Use `cvm/clearcontract-policy.json` as the policy file
+
+**Status:** Not yet verified. Private OpenCode uses direct aTLS (not the browser WebSocket proxy), so the connection path differs from the frontend.
 
 ---
 

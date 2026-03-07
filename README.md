@@ -103,6 +103,10 @@ make test-all                # Integration tests against docker-compose stack
 - **Billing** — Stripe integration with free tier (3 docs), per-document ($29), and unlimited ($499/mo) plans
 - **Accessibility** — Keyboard navigation, ARIA labels, axe-core zero critical/serious violations
 
+### Alternative interfaces
+
+- **[Private OpenCode](https://github.com/concrete-security/private-opencode)** — TUI coding agent with aTLS. Connects directly to TEE-hosted models via aTLS (no browser required). Can be pointed at the same CVM endpoint for programmatic/CLI access. Note: compatibility with ClearContract's specific attestation policy has not yet been verified.
+
 ## Security invariants
 
 1. Plaintext only exists in browser memory and TEE memory
