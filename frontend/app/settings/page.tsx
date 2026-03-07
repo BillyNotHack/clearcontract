@@ -20,8 +20,7 @@ import {
 } from "@/components/ui/dialog"
 import { useSubscription } from "@/hooks/use-subscription"
 import type { SubscriptionTier } from "@/lib/supabase/types"
-
-const FREE_TIER_LIMIT = 3
+import { FREE_TIER_LIMIT } from "@/lib/billing/constants"
 
 const TIER_LABELS: Record<SubscriptionTier, string> = {
   free: "Free Trial",

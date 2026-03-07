@@ -5,8 +5,7 @@ import Link from "next/link"
 
 import { Button } from "@/components/ui/button"
 import { useSubscription } from "@/hooks/use-subscription"
-
-const FREE_TIER_LIMIT = 3
+import { FREE_TIER_LIMIT } from "@/lib/billing/constants"
 
 type SubscriptionGateProps = {
   children: ReactNode

@@ -105,7 +105,6 @@ async function getStripeInstance(): Promise<StripeInstance> {
   // Dynamic import so the stripe package is only loaded server-side
   const { default: Stripe } = await import("stripe")
   _stripeInstance = new Stripe(secretKey, {
-    apiVersion: "2025-04-30.basil",
     typescript: true,
   })
 

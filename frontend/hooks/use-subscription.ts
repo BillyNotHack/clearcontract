@@ -6,8 +6,7 @@ import { useRouter } from "next/navigation"
 import { createSupabaseBrowserClient } from "@/lib/supabase/client"
 import { isAuthSessionMissingError } from "@/lib/supabase/errors"
 import type { SubscriptionTier } from "@/lib/supabase/types"
-
-const FREE_TIER_LIMIT = 3
+import { FREE_TIER_LIMIT } from "@/lib/billing/constants"
 
 export type UseSubscriptionResult = {
   /** Current subscription tier */

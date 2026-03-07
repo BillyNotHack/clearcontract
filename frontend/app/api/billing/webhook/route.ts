@@ -10,6 +10,9 @@ import type { SubscriptionTier } from "@/lib/supabase/types"
  * Handles:
  * - checkout.session.completed — updates user_usage with the new subscription tier
  *   and links the Stripe customer ID.
+ * - customer.subscription.deleted — downgrades user back to "free" tier when
+ *   their subscription is cancelled or expires.
+ * - invoice.payment_failed — logs the failure for observability.
  *
  * The raw body is required for signature verification, so we disable Next.js
  * body parsing by reading from request.text().
@@ -30,13 +33,24 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid signature" }, { status: 400 })
   }
 
-  if (event.type === "checkout.session.completed") {
-    try {
-      await handleCheckoutCompleted(event.data.object)
-    } catch (err) {
-      console.error("Failed to process checkout.session.completed:", err)
-      return NextResponse.json({ error: "Webhook processing failed" }, { status: 500 })
+  try {
+    switch (event.type) {
+      case "checkout.session.completed":
+        await handleCheckoutCompleted(event.data.object)
+        break
+      case "customer.subscription.deleted":
+        await handleSubscriptionDeleted(event.data.object)
+        break
+      case "invoice.payment_failed":
+        handlePaymentFailed(event.data.object)
+        break
+      default:
+        // No-op for unhandled event types
+        break
     }
+  } catch (err) {
+    console.error(`Failed to process ${event.type}:`, err)
+    return NextResponse.json({ error: "Webhook processing failed" }, { status: 500 })
   }
 
   // Acknowledge receipt for any event type
@@ -112,4 +126,40 @@ async function handleCheckoutCompleted(session: Record<string, unknown>) {
   if (upsertError) {
     throw new Error(`Failed to upsert user_usage: ${upsertError.message}`)
   }
+}
+
+async function handleSubscriptionDeleted(subscription: Record<string, unknown>) {
+  const customerId = subscription.customer as string | undefined
+
+  if (!customerId) {
+    console.warn("customer.subscription.deleted missing customer ID")
+    return
+  }
+
+  const supabase = createSupabaseServiceRoleClient()
+
+  // Downgrade the user back to the free tier
+  const { error: updateError } = await supabase
+    .from("user_usage")
+    .update({
+      subscription_tier: "free" as SubscriptionTier,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("stripe_customer_id", customerId)
+
+  if (updateError) {
+    throw new Error(`Failed to downgrade user for customer ${customerId}: ${updateError.message}`)
+  }
+}
+
+function handlePaymentFailed(invoice: Record<string, unknown>) {
+  const customerId = invoice.customer as string | undefined
+  const invoiceId = invoice.id as string | undefined
+  const amountDue = invoice.amount_due as number | undefined
+
+  console.error("invoice.payment_failed", {
+    customerId,
+    invoiceId,
+    amountDue,
+  })
 }
