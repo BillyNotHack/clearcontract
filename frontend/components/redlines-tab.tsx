@@ -50,12 +50,14 @@ export function RedlinesTab({
           <button
             onClick={() => onAcceptAll(redlineIds)}
             className="rounded bg-green-100 px-3 py-1.5 text-sm font-medium text-green-700 hover:bg-green-200"
+            aria-label="Accept all redlines"
           >
             Accept All
           </button>
           <button
             onClick={() => onRejectAll(redlineIds)}
             className="rounded bg-red-100 px-3 py-1.5 text-sm font-medium text-red-700 hover:bg-red-200"
+            aria-label="Reject all redlines"
           >
             Reject All
           </button>
