@@ -27,7 +27,7 @@ export async function POST(request: Request) {
 
   let event: { type: string; data: { object: Record<string, unknown> } }
   try {
-    event = (await constructWebhookEvent(rawBody, signature)) as typeof event
+    event = (await constructWebhookEvent(rawBody, signature)) as unknown as typeof event
   } catch (err) {
     console.error("Webhook signature verification failed:", err)
     return NextResponse.json({ error: "Invalid signature" }, { status: 400 })

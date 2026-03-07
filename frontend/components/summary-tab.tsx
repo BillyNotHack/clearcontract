@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Markdown from "react-markdown";
+import rehypeSanitize from "rehype-sanitize";
 import type { AnalysisResult } from "@/lib/types/analysis";
 import { RiskBadge } from "./risk-badge";
 
@@ -53,7 +54,7 @@ export function SummaryTab({ result }: SummaryTabProps) {
       {/* Summary text */}
       <div className="prose prose-sm max-w-none rounded-lg border border-gray-200 bg-white p-6">
         <h3 className="text-lg font-semibold text-gray-900">Executive Summary</h3>
-        <Markdown>{result.summary}</Markdown>
+        <Markdown rehypePlugins={[rehypeSanitize]}>{result.summary}</Markdown>
       </div>
     </div>
   );

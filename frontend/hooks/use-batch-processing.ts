@@ -55,17 +55,32 @@ export function useBatchProcessing(): UseBatchProcessingReturn {
 
   const saveBatchProgress = useCallback((items: BatchItem[]) => {
     try {
-      const serializable = items.map((item) => ({
-        id: item.id,
-        file: null,
-        status: item.status,
-        parsedDocument: null, // ParsedDocument contains ArrayBuffer, skip
-        analysis: item.analysis,
-        riskCounts: item.riskCounts,
-        error: item.error,
-        startedAt: item.startedAt,
-        completedAt: item.completedAt,
-      }));
+      const serializable = items.map((item) => {
+        // Strip originalText from clauses to avoid storing sensitive legal text
+        // in unencrypted browser storage. Resumed batch items won't have
+        // originalText for export — the user can re-process if needed.
+        const sanitizedAnalysis = item.analysis
+          ? {
+              ...item.analysis,
+              clauses: item.analysis.clauses.map((c) => ({
+                ...c,
+                originalText: "",
+              })),
+            }
+          : null;
+
+        return {
+          id: item.id,
+          file: null,
+          status: item.status,
+          parsedDocument: null, // ParsedDocument contains ArrayBuffer, skip
+          analysis: sanitizedAnalysis,
+          riskCounts: item.riskCounts,
+          error: item.error,
+          startedAt: item.startedAt,
+          completedAt: item.completedAt,
+        };
+      });
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ items: serializable }));
     } catch {
       /* ignore storage errors */
