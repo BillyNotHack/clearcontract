@@ -1,5 +1,8 @@
+# Dev overrides for Shade-generated services.
+# Uses Shade-provided images (no local builds needed).
+
 services:
-  # Mock VLLM service
+  # Mock vLLM service - replaces real GPU-dependent vLLM
   vllm:
     image: python:3.11-slim
     container_name: vllm-mock
@@ -14,26 +17,19 @@ services:
     command:
     entrypoint: /app/entrypoint.sh
     healthcheck:
-      start_period: 10s # Much faster startup than real vLLM
+      start_period: 10s
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
       interval: 30s
       timeout: 10s
       retries: 3
 
+  # Shade-provided cert-manager - override env vars for dev
   nginx-cert-manager:
-    image: cert-manager-dev
-    build:
-      context: ./cert-manager
-      dockerfile: Dockerfile
     environment:
       - DOMAIN=localhost
       - DEV_MODE=true
       - EMAIL=test@test.com
-      # Dev-only shared secret for EKM HMAC (CHANGE IN PRODUCTION!)
       - EKM_SHARED_SECRET=dev-ekm-secret-change-in-production-min-32-chars
-    # Mount dev nginx config that includes debug endpoint
-    volumes:
-      - ./cert-manager/nginx_conf/https-dev.conf:/app/nginx_conf/https.conf:ro
     configs:
       - source: acme_test_token_1
         target: /acme-challenge/.well-known/acme-challenge/test-challenge-token-dev
@@ -45,29 +41,14 @@ services:
         target: /acme-challenge/.well-known/acme-challenge/dev-test-with-hyphens
         mode: 0644
 
+  # Shade-provided attestation service - dev overrides
   attestation-service:
-    image: attestation-service-dev
-    build:
-      context: ./attestation-service
-      dockerfile: Dockerfile
-    # Mount debug script to enable debug endpoint in dev
-    volumes:
-      - ./attestation-service/attestation_service_with_debug.py:/app/attestation_service_with_debug.py:ro
     environment:
       - WORKERS=1
-      # Use debug script in dev mode
-      - SERVICE_SCRIPT=attestation_service_with_debug.py
-      # Dev-only shared secret for EKM HMAC (must match nginx)
       - EKM_SHARED_SECRET=dev-ekm-secret-change-in-production-min-32-chars
-    deploy:
-      mode: replicated
-      replicas: 1
 
+  # Shade-provided auth service - dev overrides
   auth-service:
-    image: auth-service-dev
-    build:
-      context: ./auth-service
-      dockerfile: Dockerfile
     environment:
       - AUTH_SERVICE_TOKEN=test-metrics-token-dev
       - MIN_AUTH_SERVICE_TOKEN_LEN=20
@@ -86,20 +67,20 @@ configs:
       from typing import List, Optional, Dict, Any
       import json
       import time
-      
+
       app = FastAPI()
-      
+
       class ChatMessage(BaseModel):
           role: str
           content: str
-      
+
       class ChatCompletionRequest(BaseModel):
           model: str
           messages: List[ChatMessage]
           temperature: Optional[float] = 0.7
           max_tokens: Optional[int] = None
           stream: Optional[bool] = False
-      
+
       class ChatCompletionResponse(BaseModel):
           id: str
           object: str = 'chat.completion'
@@ -107,7 +88,7 @@ configs:
           model: str
           choices: List[Dict[str, Any]]
           usage: Dict[str, int]
-      
+
       @app.get('/health')
       async def health():
           return {'status': 'ok'}
@@ -129,12 +110,11 @@ configs:
                   }
               ]
           }
-      
+
       @app.post('/v1/chat/completions')
       async def chat_completions(request: ChatCompletionRequest):
-          # Simple mock response
           mock_response = 'This is a mock response from the vLLM mock service. Your message was: ' + str(request.messages[-1].content if request.messages else 'No message')
-          
+
           return {
               'id': 'chatcmpl-mock-' + str(int(time.time())),
               'object': 'chat.completion',
@@ -156,7 +136,7 @@ configs:
                   'total_tokens': 70
               }
           }
-      
+
       if __name__ == '__main__':
           import uvicorn
           uvicorn.run(app, host='0.0.0.0', port=8000)
