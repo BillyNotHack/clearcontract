@@ -9,7 +9,7 @@ This directory contains the Docker services that run inside a Confidential Virtu
 | `nginx-cert-manager` | 443 (external) | TLS termination, Let's Encrypt certificates, EKM channel binding, reverse proxy |
 | `vllm` | 8000 (internal) | Legal analysis model serving via OpenAI-compatible API |
 | `attestation-service` | 8080 (internal) | TDX quote generation via `dstack_sdk` for DCAP verification |
-| `auth-service` | 8081 (internal) | Bearer token authentication for protected endpoints (metrics, model push) |
+| `auth-service` | 8081 (internal) | Bearer token authentication for protected endpoints (metrics) |
 
 ## Architecture
 
@@ -30,12 +30,11 @@ make test-all         # Full integration test suite
 DEV=false make test-all   # Test in production mode
 ```
 
-Individual services:
+Infrastructure services (nginx-cert-manager, attestation-service, auth-service) are provided by the
+[Shade framework](https://github.com/concrete-security/shade). To regenerate the compose from config:
+
 ```bash
-cd attestation-service
-make dev              # FastAPI dev with reload
-make pytest           # Unit tests
-uv run pytest tests/ -v
+shade build -c shade.yml -f docker-compose.app.yml -o docker-compose.yml
 ```
 
 ## Environment

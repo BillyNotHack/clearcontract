@@ -80,7 +80,7 @@ Collect these before starting. **Never commit real values to the repository.**
 - **Frontend** communicates with the CVM exclusively through aTLS (Atlas WASM).
 - **nginx-cert-manager** terminates TLS, manages Let's Encrypt certificates, and routes to internal services.
 - **attestation-service** generates TDX quotes verified client-side via DCAP.
-- **auth-service** guards protected endpoints (metrics, model push) with bearer tokens.
+- **auth-service** guards protected endpoints (metrics) with bearer tokens.
 - **vllm** runs the legal analysis model inside the TEE with no external network access.
 
 ### Deployment Portability
@@ -171,7 +171,6 @@ This produces `cvm/clearcontract-policy.json` with:
 
 - TDX measurements (MRTD, RTMR0-3) from a live attestation quote
 - Docker image SHA-256 digests from `docker-compose.yml`
-- Model weights hash from the `/model-hash` endpoint
 
 Options:
 
@@ -288,7 +287,6 @@ Run through every item before declaring the deployment complete.
 - [ ] Attestation failure disables all upload controls
 - [ ] No document content in Supabase, Stripe, Vercel logs, or any server-side storage
 - [ ] Docker images pinned by SHA-256 digest in policy file
-- [ ] Model push endpoint permanently disabled after first push
 - [ ] EKM channel binding working
 - [ ] CORS headers restrict origins appropriately
 
