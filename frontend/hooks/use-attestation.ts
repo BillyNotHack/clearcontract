@@ -4,6 +4,12 @@ import { useState, useEffect, useCallback } from "react";
 import type { AttestationInfo } from "@/lib/types/attestation";
 import { INITIAL_ATTESTATION } from "@/lib/types/attestation";
 
+// Test mode can ONLY be activated in non-production builds (dev/test).
+// This ensures the bypass code is dead code in production builds.
+const ATTESTATION_TEST_MODE =
+  process.env.NODE_ENV !== "production" &&
+  process.env.NEXT_PUBLIC_ATTESTATION_TEST_MODE === "true";
+
 /**
  * Hook that manages attestation state.
  * Initiates aTLS connection on mount and exposes verification status.
@@ -17,6 +23,21 @@ export function useAttestation() {
 
   const initAttestation = useCallback(async () => {
     setAttestation({ ...INITIAL_ATTESTATION, status: "connecting" });
+
+    // Test mode: auto-verify attestation for E2E testing (only in non-production builds).
+    if (ATTESTATION_TEST_MODE) {
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      setAttestation({
+        status: "verified",
+        teeType: "Intel TDX (test mode)",
+        tcbStatus: "UpToDate",
+        modelHashPrefix: null,
+        verifiedAt: new Date().toISOString(),
+        policyName: "development",
+        error: null,
+      });
+      return;
+    }
 
     try {
       // Import Atlas client dynamically (heavy WASM dependency)

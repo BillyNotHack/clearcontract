@@ -16,6 +16,11 @@ import {
   deriveTargetHost,
 } from "@/lib/atlas-client";
 
+// Test mode can ONLY be activated in non-production builds (dev/test).
+const ATTESTATION_TEST_MODE =
+  process.env.NODE_ENV !== "production" &&
+  process.env.NEXT_PUBLIC_ATTESTATION_TEST_MODE === "true";
+
 export default function ReviewPage() {
   const { attestation, isVerified, retry } = useAttestation();
   const upload = useDocumentUpload(isVerified);
@@ -24,6 +29,10 @@ export default function ReviewPage() {
   const atlasFetchRef = useRef<typeof fetch | null>(null);
 
   const getAtlasFetch = useCallback(async (): Promise<typeof fetch> => {
+    // In test mode, use regular fetch (aTLS WASM not available)
+    if (ATTESTATION_TEST_MODE) {
+      return fetch;
+    }
     if (atlasFetchRef.current) return atlasFetchRef.current;
     const proxyUrl = getAtlasProxyUrl();
     if (!proxyUrl) throw new Error("Atlas proxy URL not configured");
