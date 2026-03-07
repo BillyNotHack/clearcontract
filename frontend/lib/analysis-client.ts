@@ -66,6 +66,8 @@ export async function* analyzeDocument(
         progress: { tokensReceived, isStreaming: true },
       };
     } else if (chunk.type === "done") {
+      // The done chunk from streamConfidentialChat includes the full accumulated content.
+      // Fall back to locally accumulated text if done.content is empty (edge case).
       accumulated = chunk.content || accumulated;
       // Try to parse the accumulated JSON
       try {
@@ -123,6 +125,23 @@ export function parseAnalysisResult(raw: string): AnalysisResult {
     throw new Error(
       "Missing required fields in analysis result (documentType, overallRisk, clauses, summary)"
     );
+  }
+
+  // Validate enum values
+  const validDocTypes = ["nda", "vendor_agreement", "employment_agreement", "commercial_lease", "consulting_agreement", "licensing_agreement", "other"];
+  const validRiskLevels = ["LOW", "MEDIUM", "HIGH", "CRITICAL"];
+
+  if (!validDocTypes.includes(parsed.documentType)) {
+    parsed.documentType = "other"; // Fallback for unknown document types
+  }
+  if (!validRiskLevels.includes(parsed.overallRisk)) {
+    throw new Error(`Invalid overallRisk value: "${parsed.overallRisk}". Expected LOW, MEDIUM, HIGH, or CRITICAL.`);
+  }
+
+  for (const clause of parsed.clauses) {
+    if (!validRiskLevels.includes(clause.riskLevel)) {
+      clause.riskLevel = "MEDIUM"; // Conservative fallback
+    }
   }
 
   // Add analyzedAt if not present (pipeline responsibility, not model)

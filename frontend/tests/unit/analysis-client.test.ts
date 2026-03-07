@@ -140,6 +140,56 @@ describe("parseAnalysisResult", () => {
     expect(() => parseAnalysisResult("not json at all {{{")).toThrow();
   });
 
+  it("falls back to 'other' for unknown documentType", () => {
+    const json = JSON.stringify({
+      documentType: "unknown_type",
+      overallRisk: "LOW",
+      clauses: [],
+      summary: "Test",
+      analyzedAt: "2026-01-01T00:00:00Z",
+    });
+    const result = parseAnalysisResult(json);
+    expect(result.documentType).toBe("other");
+  });
+
+  it("throws on invalid overallRisk value", () => {
+    const json = JSON.stringify({
+      documentType: "nda",
+      overallRisk: "EXTREME",
+      clauses: [],
+      summary: "Test",
+      analyzedAt: "2026-01-01T00:00:00Z",
+    });
+    expect(() => parseAnalysisResult(json)).toThrow(
+      'Invalid overallRisk value: "EXTREME"'
+    );
+  });
+
+  it("falls back to 'MEDIUM' for unknown clause riskLevel", () => {
+    const json = JSON.stringify({
+      documentType: "nda",
+      overallRisk: "LOW",
+      clauses: [
+        {
+          id: "clause-1",
+          name: "Test",
+          section: "Section 1",
+          originalText: "Text",
+          category: "other",
+          riskLevel: "UNKNOWN",
+          explanation: "Explanation",
+          impact: "Impact",
+          benchmark: "Benchmark",
+          redline: null,
+        },
+      ],
+      summary: "Test",
+      analyzedAt: "2026-01-01T00:00:00Z",
+    });
+    const result = parseAnalysisResult(json);
+    expect(result.clauses[0].riskLevel).toBe("MEDIUM");
+  });
+
   it("handles empty clauses array (valid but unusual)", () => {
     const json = JSON.stringify({
       documentType: "other",
