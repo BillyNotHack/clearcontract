@@ -179,3 +179,76 @@ function generateDocx() {
 
 generatePdf()
 generateDocx()
+generateServiceAgreementPdf()
+
+// --- Minimal valid PDF with service agreement text (second PDF fixture) ---
+function generateServiceAgreementPdf() {
+  const text = [
+    "SERVICE AGREEMENT",
+    "",
+    "Section 1: Scope of Services",
+    "Provider shall deliver consulting services as described in the Statement of Work,",
+    "including but not limited to strategic advisory, technical implementation, and ongoing support.",
+    "",
+    "Section 2: Payment Terms",
+    "Client shall pay Provider a monthly retainer of $10,000, due on the first business day",
+    "of each month. Late payments shall incur interest at 18% per annum.",
+    "",
+    "Section 3: Intellectual Property",
+    "All work product created by Provider during the engagement shall be the exclusive",
+    "property of Provider, with a limited license granted to Client.",
+    "",
+    "Section 4: Limitation of Liability",
+    "Provider's total liability under this Agreement shall not exceed the fees paid in the",
+    "twelve (12) months preceding the claim.",
+  ].join("\n")
+
+  const objects = []
+  let offset = 0
+  const xrefOffsets = []
+
+  const header = "%PDF-1.4\n%\xFF\xFF\xFF\xFF\n"
+  const obj1 = "1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n"
+  const obj2 = "2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n"
+  const obj4 = "4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n"
+
+  const lines = text.split("\n")
+  let streamContent = "BT\n/F1 10 Tf\n"
+  let y = 750
+  for (const line of lines) {
+    const escaped = line.replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)")
+    streamContent += `1 0 0 1 50 ${y} Tm\n(${escaped}) Tj\n`
+    y -= 14
+  }
+  streamContent += "ET\n"
+
+  const streamBytes = new TextEncoder().encode(streamContent)
+  const obj5 = `5 0 obj\n<< /Length ${streamBytes.length} >>\nstream\n${streamContent}endstream\nendobj\n`
+  const obj3 =
+    "3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 5 0 R /Resources << /Font << /F1 4 0 R >> >> >>\nendobj\n"
+
+  offset = header.length
+  xrefOffsets.push(offset)
+  offset += obj1.length
+  xrefOffsets.push(offset)
+  offset += obj2.length
+  xrefOffsets.push(offset)
+  offset += obj3.length
+  xrefOffsets.push(offset)
+  offset += obj4.length
+  xrefOffsets.push(offset)
+  offset += obj5.length
+
+  const xrefStart = offset
+
+  let xref = "xref\n0 6\n"
+  xref += "0000000000 65535 f \n"
+  for (const off of xrefOffsets) {
+    xref += `${String(off).padStart(10, "0")} 00000 n \n`
+  }
+
+  const trailer = `trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF\n`
+  const pdf = header + obj1 + obj2 + obj3 + obj4 + obj5 + xref + trailer
+  writeFileSync(join(__dirname, "sample-service-agreement.pdf"), pdf)
+  console.log("Created sample-service-agreement.pdf")
+}

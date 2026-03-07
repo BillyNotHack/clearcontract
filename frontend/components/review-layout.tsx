@@ -9,6 +9,7 @@ import { RiskReportTab } from "./risk-report-tab";
 import { RedlinesTab } from "./redlines-tab";
 import { SummaryTab } from "./summary-tab";
 import { AttestationIndicator } from "./attestation-indicator";
+import { DownloadMenu } from "./download-menu";
 
 type TabId = "risk" | "redlines" | "summary";
 const TABS: { id: TabId; label: string }[] = [
@@ -92,7 +93,15 @@ export function ReviewLayout(props: ReviewLayoutProps) {
           </button>
           <h1 className="text-sm font-medium text-gray-900">{document.fileName}</h1>
         </div>
-        <AttestationIndicator attestation={attestation} onRetry={onRetryAttestation} />
+        <div className="flex items-center gap-3">
+          <DownloadMenu
+            result={result}
+            decisions={decisions}
+            documentName={document.fileName}
+            originalText={document.text}
+          />
+          <AttestationIndicator attestation={attestation} onRetry={onRetryAttestation} />
+        </div>
       </header>
 
       {/* Split pane */}

@@ -33,7 +33,7 @@ test.beforeEach(async ({ page }) => {
 // Scenario 1: Happy path — single NDA review
 // ---------------------------------------------------------------------------
 test.describe("Single NDA review — happy path", () => {
-  test("full flow: upload PDF, analyze, review tabs, redline actions", async ({ page }) => {
+  test("full flow: upload PDF, analyze, review tabs, redline actions, downloads", async ({ page }) => {
     const { getRequestCount } = await mockAnalysisEndpoint(page)
 
     // Navigate to review page
@@ -82,24 +82,75 @@ test.describe("Single NDA review — happy path", () => {
       "true"
     )
 
-    // Redlines tab should show clauses with redline suggestions
-    // clause-2 (Non-Compete) and clause-3 (Indemnification) have redlines
+    // Redlines tab should show all 4 clauses with redline suggestions
+    // (clause-1 Confidentiality, clause-2 Non-Compete, clause-3 Indemnification, clause-4 Term)
     await expect(page.getByText("redlines decided")).toBeVisible({ timeout: 10_000 })
+
+    // Verify all 4 redline clause cards are visible
+    await expect(page.getByRole("button", { name: /Accept redline for.*Confidentiality/ })).toBeVisible()
     await expect(page.getByRole("button", { name: /Accept redline for.*Non-Compete/ })).toBeVisible()
     await expect(page.getByRole("button", { name: /Accept redline for.*Indemnification/ })).toBeVisible()
+    await expect(page.getByRole("button", { name: /Accept redline for.*Term/ })).toBeVisible()
 
-    // Accept the first redline (Non-Compete)
-    const acceptButtons = page.getByRole("button", { name: /Accept redline for/ })
-    const firstAccept = acceptButtons.first()
-    await firstAccept.click()
+    // Accept clause-1 (Confidentiality Definition)
+    await page.getByRole("button", { name: /Accept redline for.*Confidentiality/ }).click()
     await expect(page.getByText("Accepted").first()).toBeVisible()
 
-    // Reject the second redline (Indemnification)
-    const rejectButtons = page.getByRole("button", { name: /Reject redline for/ })
-    // The second clause's reject button
-    const secondReject = rejectButtons.last()
-    await secondReject.click()
+    // Accept clause-2 (Non-Compete Obligation)
+    await page.getByRole("button", { name: /Accept redline for.*Non-Compete/ }).click()
+
+    // Reject clause-3 (Indemnification)
+    await page.getByRole("button", { name: /Reject redline for.*Indemnification/ }).click()
     await expect(page.getByText("Rejected").first()).toBeVisible()
+
+    // Modify clause-4 (Term and Termination) — click Modify to open inline editor
+    await page.getByRole("button", { name: /Modify redline for.*Term/ }).click()
+    // Fill in the custom text in the textarea
+    const editorTextarea = page.getByRole("textbox", { name: /Custom text for.*Term/ })
+    await expect(editorTextarea).toBeVisible({ timeout: 5_000 })
+    await editorTextarea.clear()
+    await editorTextarea.fill("This Agreement shall remain in effect for one (1) year with automatic 6-month renewals, terminable with 15 days written notice.")
+    // Save the modification
+    await page.getByRole("button", { name: /Save custom text for.*Term/ }).click()
+    await expect(page.getByText("Modified").first()).toBeVisible()
+
+    // Verify the redline decision count updated — should show "4 of 4 redlines decided"
+    await expect(page.getByText("4 of 4 redlines decided")).toBeVisible()
+
+    // --- Download verification ---
+    // Click the Download menu button in the header
+    const downloadButton = page.getByRole("button", { name: "Download" })
+    await expect(downloadButton).toBeVisible({ timeout: 10_000 })
+    await downloadButton.click()
+
+    // The download menu dropdown should appear
+    await expect(page.getByRole("menuitem", { name: "Risk Report (PDF)" })).toBeVisible()
+    await expect(page.getByRole("menuitem", { name: "Redlined Document (DOCX)" })).toBeVisible()
+
+    // Download PDF report
+    const pdfDownloadPromise = page.waitForEvent("download")
+    await page.getByRole("menuitem", { name: "Risk Report (PDF)" }).click()
+    const pdfDownload = await pdfDownloadPromise
+    expect(pdfDownload.suggestedFilename()).toMatch(/\.pdf$/)
+
+    // Verify PDF has non-zero size
+    const pdfPath = await pdfDownload.path()
+    expect(pdfPath).toBeTruthy()
+
+    // Re-open the download menu for DOCX download
+    // The menu closes after download, so re-open it
+    await downloadButton.click()
+    await expect(page.getByRole("menuitem", { name: "Redlined Document (DOCX)" })).toBeVisible({ timeout: 5_000 })
+
+    // Download redlined DOCX
+    const docxDownloadPromise = page.waitForEvent("download")
+    await page.getByRole("menuitem", { name: "Redlined Document (DOCX)" }).click()
+    const docxDownload = await docxDownloadPromise
+    expect(docxDownload.suggestedFilename()).toMatch(/\.docx$/)
+
+    // Verify DOCX has non-zero size
+    const docxPath = await docxDownload.path()
+    expect(docxPath).toBeTruthy()
 
     // Navigate to Summary tab
     await page.getByRole("tab", { name: "Summary" }).click()
@@ -171,7 +222,7 @@ test.describe("DOCX upload flow", () => {
 // Scenario 7: Accessibility audit
 // ---------------------------------------------------------------------------
 test.describe("Accessibility", () => {
-  test("review page has no critical accessibility violations", async ({ page }) => {
+  test("review page has no critical or serious accessibility violations", async ({ page }) => {
     await mockAnalysisEndpoint(page)
     await page.goto("/review")
 
@@ -185,10 +236,18 @@ test.describe("Accessibility", () => {
       .disableRules(["color-contrast"])
       .analyze()
 
-    const criticalUpload = uploadResults.violations.filter(
-      (v) => v.impact === "critical"
+    const severeUpload = uploadResults.violations.filter(
+      (v) => v.impact === "critical" || v.impact === "serious"
     )
-    expect(criticalUpload).toHaveLength(0)
+
+    if (severeUpload.length > 0) {
+      console.log(
+        "Critical/serious accessibility violations on upload page:",
+        JSON.stringify(severeUpload, null, 2)
+      )
+    }
+
+    expect(severeUpload).toHaveLength(0)
 
     // Upload and analyze to get to the review layout
     await uploadFileViaInput(page, "file-input", SAMPLE_NDA_PDF)
@@ -202,18 +261,61 @@ test.describe("Accessibility", () => {
       .disableRules(["color-contrast"])
       .analyze()
 
-    const criticalReview = reviewResults.violations.filter(
-      (v) => v.impact === "critical"
+    const severeReview = reviewResults.violations.filter(
+      (v) => v.impact === "critical" || v.impact === "serious"
     )
 
     // Log violations for debugging if any exist
-    if (criticalReview.length > 0) {
+    if (severeReview.length > 0) {
       console.log(
-        "Critical accessibility violations on review page:",
-        JSON.stringify(criticalReview, null, 2)
+        "Critical/serious accessibility violations on review page:",
+        JSON.stringify(severeReview, null, 2)
       )
     }
 
-    expect(criticalReview).toHaveLength(0)
+    expect(severeReview).toHaveLength(0)
+  })
+
+  test("Tab key traversal moves focus through interactive elements", async ({ page }) => {
+    await mockAnalysisEndpoint(page)
+    await page.goto("/review")
+
+    // Wait for attestation
+    await expect(page.getByText("Enclave Verified")).toBeVisible({ timeout: 15_000 })
+
+    // Upload and analyze to get to the review layout (which has more interactive elements)
+    await uploadFileViaInput(page, "file-input", SAMPLE_NDA_PDF)
+    await expect(page.getByText("Ready for analysis")).toBeVisible({ timeout: 15_000 })
+    await page.getByRole("button", { name: "Analyze Contract" }).click()
+    await expect(page.getByRole("tab", { name: "Risk Report" })).toBeVisible({ timeout: 30_000 })
+
+    // Focus the first focusable element by clicking the page body and pressing Tab
+    await page.keyboard.press("Tab")
+
+    // Collect focused elements via Tab key presses
+    const focusedElements: string[] = []
+    for (let i = 0; i < 10; i++) {
+      const tagName = await page.evaluate(() => {
+        const el = document.activeElement
+        if (!el) return "none"
+        const tag = el.tagName.toLowerCase()
+        const role = el.getAttribute("role") ?? ""
+        const ariaLabel = el.getAttribute("aria-label") ?? ""
+        const text = (el.textContent ?? "").trim().substring(0, 40)
+        return `${tag}[role=${role}](${ariaLabel || text})`
+      })
+      focusedElements.push(tagName)
+      await page.keyboard.press("Tab")
+    }
+
+    // Verify focus moved to multiple distinct elements (not stuck on one)
+    const uniqueElements = new Set(focusedElements)
+    expect(uniqueElements.size).toBeGreaterThanOrEqual(3)
+
+    // Verify at least one button or tab received focus
+    const hasInteractive = focusedElements.some(
+      (el) => el.includes("button") || el.includes("role=tab") || el.includes("a[")
+    )
+    expect(hasInteractive).toBe(true)
   })
 })

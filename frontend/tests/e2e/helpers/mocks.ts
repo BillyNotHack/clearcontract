@@ -13,6 +13,7 @@ import { resolve } from "node:path"
 export const FIXTURES_DIR = resolve(__dirname, "../../fixtures")
 export const SAMPLE_NDA_PDF = resolve(FIXTURES_DIR, "sample-nda.pdf")
 export const SAMPLE_LEASE_DOCX = resolve(FIXTURES_DIR, "sample-lease.docx")
+export const SAMPLE_SERVICE_PDF = resolve(FIXTURES_DIR, "sample-service-agreement.pdf")
 
 // ---------------------------------------------------------------------------
 // Route patterns
@@ -36,12 +37,19 @@ export const MOCK_ANALYSIS_RESULT = {
       originalText:
         "Confidential Information means any and all information disclosed by either party, including but not limited to trade secrets, business plans, financial data.",
       category: "confidentiality",
-      riskLevel: "MEDIUM",
+      riskLevel: "HIGH",
       explanation:
         "The definition is overly broad and could include publicly available information.",
       impact: "May unintentionally restrict use of information already known to the Receiving Party.",
       benchmark: "Market standard includes carve-outs for publicly available information.",
-      redline: null,
+      redline: {
+        suggestedText:
+          "Confidential Information means proprietary information disclosed by either party that is marked as confidential, excluding information that is publicly available, independently developed, or already known to the Receiving Party.",
+        rationale:
+          "Adds standard carve-outs for publicly available and independently developed information.",
+        negotiationNote:
+          "Carve-outs for publicly available information are universally accepted.",
+      },
     },
     {
       id: "clause-2",
@@ -93,11 +101,18 @@ export const MOCK_ANALYSIS_RESULT = {
       originalText:
         "This Agreement shall remain in effect for a period of two (2) years and shall automatically renew.",
       category: "term",
-      riskLevel: "LOW",
-      explanation: "Two-year term with auto-renewal is standard for NDA agreements.",
-      impact: "Parties bound for minimum two-year periods unless actively terminated.",
+      riskLevel: "CRITICAL",
+      explanation:
+        "Automatic renewal without termination right is highly unfavorable and traps parties indefinitely.",
+      impact: "Parties bound for perpetual two-year periods with no exit mechanism.",
       benchmark: "Market standard ranges from 1-3 years with 30-day termination notice.",
-      redline: null,
+      redline: {
+        suggestedText:
+          "This Agreement shall remain in effect for a period of two (2) years and shall automatically renew for successive one-year periods unless terminated by either party with thirty (30) days written notice.",
+        rationale: "Adds standard termination notice provision to prevent indefinite lock-in.",
+        negotiationNote:
+          "Adding a termination notice clause is universally accepted and expected.",
+      },
     },
   ],
   summary:

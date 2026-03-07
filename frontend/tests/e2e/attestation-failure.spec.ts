@@ -6,13 +6,25 @@
  * - Scenario 5: File validation (unsupported file type rejection)
  * - Scenario 6: CVM disconnect / analysis error handling
  *
- * NOTE: In E2E tests, NEXT_PUBLIC_ATTESTATION_TEST_MODE=true is baked into
- * the Next.js build, so attestation auto-verifies on the /review page.
- * True attestation failure cannot be simulated without a separate build.
- * Instead, we verify:
- * - The upload area is disabled until attestation completes
- * - File type validation rejects unsupported formats
- * - Analysis errors are handled gracefully
+ * ATTESTATION FAILURE LIMITATION:
+ * ================================
+ * In E2E tests, NEXT_PUBLIC_ATTESTATION_TEST_MODE=true is baked into
+ * the Next.js build at compile time (see playwright.config.ts webServer.env).
+ * This causes attestation to auto-verify within 100ms, making it impossible
+ * to simulate a true attestation failure (e.g., invalid TDX quote, DCAP
+ * verification rejection, or CVM tampering detection) without building the
+ * Next.js app with test mode disabled.
+ *
+ * To test actual attestation failure scenarios, a separate CI pipeline step
+ * should:
+ *   1. Build the Next.js app with NEXT_PUBLIC_ATTESTATION_TEST_MODE=false
+ *   2. Mock the /tdx_quote endpoint to return an invalid or expired quote
+ *   3. Verify the UI shows "Verification Failed" and the upload area
+ *      remains disabled (aria-disabled="true")
+ *   4. Verify the retry button triggers a new attestation attempt
+ *
+ * The tests below verify the success path (auto-verification) and related
+ * behaviors like file validation and error handling.
  */
 import { test, expect } from "@playwright/test"
 import { resolve } from "node:path"
@@ -316,4 +328,32 @@ test.describe("Analysis error handling", () => {
       timeout: 15_000,
     })
   })
+})
+
+// ---------------------------------------------------------------------------
+// Scenario 2 (continued): True attestation failure — requires non-test-mode build
+// ---------------------------------------------------------------------------
+test.describe("True attestation failure", () => {
+  test.fixme(
+    "attestation failure disables upload and shows error with retry",
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    async ({ page }) => {
+      // This test cannot run in the current E2E configuration because
+      // NEXT_PUBLIC_ATTESTATION_TEST_MODE=true is baked into the Next.js build.
+      //
+      // To properly test attestation failure, this scenario requires:
+      //   1. A separate Next.js build with NEXT_PUBLIC_ATTESTATION_TEST_MODE=false
+      //   2. Mocking the /tdx_quote endpoint to return an invalid quote
+      //   3. Verifying the UI shows "Verification Failed" status indicator
+      //   4. Verifying the upload area has aria-disabled="true"
+      //   5. Clicking the "Retry" button and verifying a new attestation attempt
+      //   6. Verifying the upload area remains disabled after retry failure
+      //
+      // Expected behavior:
+      //   - AttestationIndicator shows red "Verification Failed" text
+      //   - Upload area button has aria-disabled="true"
+      //   - A "Retry Verification" button is visible
+      //   - After clicking retry, a new /tdx_quote request is made
+    }
+  )
 })

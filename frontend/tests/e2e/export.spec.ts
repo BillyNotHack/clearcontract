@@ -4,14 +4,8 @@
  * Covers:
  * - Scenario 8: Download menu, PDF report export, DOCX export
  *
- * NOTE: The DownloadMenu component is not yet integrated into the ReviewLayout.
- * These tests verify the export functionality will work once the DownloadMenu
- * is added to the review page. Currently, they test the review layout tabs
- * and verify that the analysis result is correctly displayed, which is the
- * prerequisite for export functionality.
- *
- * When DownloadMenu is integrated into ReviewLayout, uncomment the download
- * verification sections below.
+ * The DownloadMenu component is integrated into the ReviewLayout header.
+ * These tests verify the export functionality and review layout behavior.
  */
 import { test, expect } from "@playwright/test"
 
