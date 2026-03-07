@@ -15,8 +15,7 @@
 #   2. Extracts MRTD, RTMR0-2 from the quote
 #   3. Computes RTMR3 using calc_rtmr3.py (by-tee mode)
 #   4. Reads Docker image digests from docker-compose.yml
-#   5. Reads the model hash from the CVM /model-hash endpoint
-#   6. Writes a complete clearcontract-policy.json
+#   5. Writes a complete clearcontract-policy.json
 
 set -euo pipefail
 
@@ -183,9 +182,9 @@ extract_digest() {
 }
 
 VLLM_DIGEST=$(extract_digest "vllm-openai")
-CERT_MANAGER_DIGEST=$(extract_digest "cert-manager")
-ATTESTATION_DIGEST=$(extract_digest "attestation-service")
-AUTH_DIGEST=$(extract_digest "auth-service")
+CERT_MANAGER_DIGEST=$(extract_digest "shade-cert-manager")
+ATTESTATION_DIGEST=$(extract_digest "shade-attestation-service")
+AUTH_DIGEST=$(extract_digest "shade-auth-service")
 
 info "  vllm:                ${VLLM_DIGEST}"
 info "  cert-manager:        ${CERT_MANAGER_DIGEST}"
@@ -193,32 +192,10 @@ info "  attestation-service: ${ATTESTATION_DIGEST}"
 info "  auth-service:        ${AUTH_DIGEST}"
 
 # ---------------------------------------------------------------------------
-# Step 5: Read model hash from CVM
+# Step 5: Generate policy JSON
 # ---------------------------------------------------------------------------
 
-info "=== Step 5: Read model hash from CVM ==="
-
-MODEL_HASH=""
-model_hash_response=$(curl -sf "${CVM_HOST}/model-hash" 2>&1) || {
-  warn "Could not fetch model hash from ${CVM_HOST}/model-hash"
-  model_hash_response=""
-}
-
-if [[ -n "$model_hash_response" ]]; then
-  MODEL_HASH=$(echo "$model_hash_response" | jq -r '.hash // .model_hash // empty' 2>/dev/null || echo "")
-fi
-
-if [[ -n "$MODEL_HASH" ]]; then
-  info "Model hash: ${MODEL_HASH}"
-else
-  warn "Model hash not available -- policy will have an empty model hash."
-fi
-
-# ---------------------------------------------------------------------------
-# Step 6: Generate policy JSON
-# ---------------------------------------------------------------------------
-
-info "=== Step 6: Generate policy file ==="
+info "=== Step 5: Generate policy file ==="
 
 TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
 
@@ -233,7 +210,6 @@ jq -n \
   --arg cert_digest "$CERT_MANAGER_DIGEST" \
   --arg attest_digest "$ATTESTATION_DIGEST" \
   --arg auth_digest "$AUTH_DIGEST" \
-  --arg model_hash "$MODEL_HASH" \
   --arg timestamp "$TIMESTAMP" \
   '{
     "$schema": "https://concrete-security.com/schemas/atlas-policy-v1.json",
@@ -255,9 +231,6 @@ jq -n \
       "cert-manager": { "digest": $cert_digest },
       "attestation-service": { "digest": $attest_digest },
       "auth-service": { "digest": $auth_digest }
-    },
-    "model": {
-      "hash": $model_hash
     },
     "generatedAt": $timestamp
   }' > "$OUTPUT_FILE"

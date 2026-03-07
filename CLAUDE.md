@@ -17,11 +17,10 @@ clearcontract/
 │   ├── lib/           # Atlas aTLS client, analysis, billing, exports, types, security
 │   ├── tests/         # Vitest unit (~250 cases) + Playwright E2E (~31 tests)
 │   └── supabase/      # SQL schema, user_usage table, RLS policies
-├── cvm/               # Confidential VM services (Python/FastAPI)
-│   ├── attestation-service/   # TDX attestation (FastAPI + dstack_sdk)
-│   ├── auth-service/          # Token-based auth (HTTP server)
-│   ├── cert-manager/          # Nginx + Let's Encrypt + EKM
-│   └── docker-compose.yml     # Production orchestration (SHA-256 pinned images)
+├── cvm/               # Confidential VM services (Shade framework)
+│   ├── shade.yml              # Shade CVM config (domain, routes, TLS, auth, CORS)
+│   ├── docker-compose.app.yml # App-only services (vllm) — Shade merges with infra
+│   └── docker-compose.yml     # Generated compose (Shade infra + app services)
 ├── monitoring/        # Prometheus + Grafana for vLLM metrics
 ├── scripts/           # Deployment (deploy-cvm.sh, generate-policy.sh) + TDX utilities
 ├── docs/              # Architecture diagrams
@@ -57,13 +56,9 @@ make test-all             # Full integration test suite
 DEV=false make test-all   # Test in production mode
 ```
 
-Individual service tests:
-```bash
-cd cvm/attestation-service
-make dev                  # FastAPI dev with reload
-make pytest               # Unit tests
-uv run pytest tests/ -v   # Run specific test file
-```
+CVM infrastructure services (cert-manager, attestation, auth) are provided by the
+[Shade framework](https://github.com/concrete-security/shade). To regenerate the
+compose from config: `cd cvm && shade build -c shade.yml -f docker-compose.app.yml -o docker-compose.yml`
 
 ### Monitoring Stack
 

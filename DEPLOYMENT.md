@@ -32,8 +32,9 @@ This document covers the full production deployment of ClearContract: CVM servic
 
 ### Tools (local machine)
 
-- Docker with buildx support
+- Docker with compose support
 - Python 3.11+
+- Shade CLI (`pip install git+https://github.com/concrete-security/shade.git`)
 - `jq` (JSON processor)
 - `curl`
 - Vercel CLI (`npm i -g vercel`) or Vercel dashboard access
@@ -128,16 +129,16 @@ From the repository root on a machine with Docker access to the CVM host:
 
 The script will:
 
-1. **Build** Docker images for cert-manager, auth-service, and attestation-service
-2. **Push** them to GHCR with SHA-256 digests
-3. **Update** `docker-compose.yml` with the new digests (with confirmation)
-4. **Deploy** services via `docker compose up -d`
+1. **Regenerate** `docker-compose.yml` from `shade.yml` + `docker-compose.app.yml` using the Shade CLI
+2. **Deploy** services via `docker compose up -d`
+
+Infrastructure services (cert-manager, attestation-service, auth-service) are provided by the [Shade framework](https://github.com/concrete-security/shade). Only the vLLM app service is defined locally.
 
 Flags:
 
 | Flag | Description |
 |------|-------------|
-| `--skip-build` | Skip Docker build and push (use existing images) |
+| `--skip-build` | Skip Shade compose regeneration (use existing docker-compose.yml) |
 | `--dry-run` | Print actions without executing |
 
 ### Step 4: Verify CVM services

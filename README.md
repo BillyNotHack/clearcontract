@@ -34,11 +34,10 @@ clearcontract/
 │   ├── lib/           # Core logic (Atlas aTLS client, analysis, billing, exports)
 │   ├── tests/         # Vitest unit tests + Playwright E2E
 │   └── supabase/      # SQL schema, RLS policies
-├── cvm/               # Confidential VM services (Python/FastAPI)
-│   ├── attestation-service/   # TDX quote generation (dstack_sdk)
-│   ├── auth-service/          # Bearer token auth
-│   ├── cert-manager/          # nginx + Let's Encrypt + EKM channel binding
-│   └── docker-compose.yml     # Production orchestration (SHA-256 pinned images)
+├── cvm/               # Confidential VM services (Shade framework)
+│   ├── shade.yml              # Shade CVM config (domain, routes, TLS, auth, CORS)
+│   ├── docker-compose.app.yml # App-only services (vllm) — Shade merges with infra
+│   └── docker-compose.yml     # Generated compose (Shade infra + app services)
 ├── monitoring/        # Prometheus + Grafana for vLLM metrics
 ├── scripts/           # Deployment and TDX utility scripts
 ├── docs/              # Architecture diagrams
