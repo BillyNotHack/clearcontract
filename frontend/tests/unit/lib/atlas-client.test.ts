@@ -1,8 +1,13 @@
 import { describe, expect, it, beforeEach, afterEach, vi } from "vitest"
 
-// Mock the WASM module before importing the client
-vi.mock("@/lib/atlas-wasm/atls-fetch.js", () => ({
-  createRatlsFetch: vi.fn(() => vi.fn()),
+// Mock the Atlas WASM package to avoid loading real WASM in unit tests.
+// Shape must match AtlasWasmModule: default (init fn) + AtlsHttp.connect.
+// See atlas-client-error-handling.test.ts for the authoritative mock pattern.
+vi.mock("@concrete-security/atlas-wasm", () => ({
+  default: vi.fn(async () => ({})),
+  AtlsHttp: {
+    connect: vi.fn(),
+  },
 }))
 
 describe("atlas-client helper functions", () => {
