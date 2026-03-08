@@ -2,14 +2,16 @@
 
 This directory contains the Docker services that run inside a Confidential Virtual Machine (CVM) on [Phala Cloud](https://phala.network/) with Intel TDX hardware isolation.
 
+Infrastructure services are managed by the [Shade framework](https://github.com/concrete-security/shade) v0.1.0. Only the vLLM app service is defined locally.
+
 ## Services
 
-| Service | Port | Description |
-|---------|------|-------------|
-| `nginx-cert-manager` | 443 (external) | TLS termination, Let's Encrypt certificates, EKM channel binding, reverse proxy |
-| `vllm` | 8000 (internal) | Legal analysis model serving via OpenAI-compatible API |
-| `attestation-service` | 8080 (internal) | TDX quote generation via `dstack_sdk` for DCAP verification |
-| `auth-service` | 8081 (internal) | Bearer token authentication for protected endpoints (metrics) |
+| Service | Port | Source | Description |
+|---------|------|--------|-------------|
+| `nginx-cert-manager` | 443 (external) | Shade | TLS termination, Let's Encrypt certificates, EKM channel binding, CORS, reverse proxy |
+| `vllm` | 8000 (internal) | Local | Legal analysis model serving via OpenAI-compatible API |
+| `attestation-service` | 8080 (internal) | Shade | TDX quote generation via `dstack_sdk` for DCAP verification |
+| `auth-service` | 8081 (internal) | Shade | Bearer token authentication for protected endpoints (metrics) |
 
 ## Architecture
 
@@ -19,7 +21,29 @@ Internet :443 → nginx (TLS + EKM) → vllm :8000           (inference)
                                    → auth-service :8081   (token auth)
 ```
 
-All inter-service communication happens over the internal Docker network. Only port 443 is exposed externally. Docker images are pinned by SHA-256 digest in `docker-compose.yml` for reproducibility and policy verification.
+All inter-service communication happens over internal Docker networks. Only port 443 is exposed externally. Docker images are pinned by SHA-256 digest in `docker-compose.yml` for reproducibility and policy verification.
+
+### Networks
+
+| Network | Services | Purpose |
+|---------|----------|---------|
+| `proxy` | nginx, vllm | App traffic |
+| `attestation` | nginx, attestation-service | Isolated attestation |
+| `auth` | nginx, auth-service | Isolated auth |
+
+User services can only join the `proxy` network. `attestation` and `auth` are framework-internal.
+
+## File structure
+
+| File | Role | Editable? |
+|------|------|-----------|
+| `shade.yml` | Shade CVM config — domain, routes, CORS, auth | **Yes** (source of truth) |
+| `docker-compose.app.yml` | App service definition (vllm only) | **Yes** |
+| `docker-compose.yml` | Generated compose — Shade infra + app | **No** (regenerate via `shade build`) |
+| `docker-compose.dev.override.yml` | Dev overrides — mock vLLM, dev secrets | **Yes** |
+| `docker-compose.hs.override.yml` | Hyperstack GPU overrides | **Yes** |
+| `test_cvm.py` | Integration test suite | **Yes** |
+| `SHADE_MIGRATION_NOTES.md` | Shade prerequisites, workarounds, image tags | **Yes** |
 
 ## Development
 
@@ -28,14 +52,27 @@ make dev-up           # Start all services with dev overrides
 make dev-down         # Stop services
 make test-all         # Full integration test suite
 DEV=false make test-all   # Test in production mode
+make dev-full         # Full cycle: start → wait → test → stop
 ```
 
-Infrastructure services (nginx-cert-manager, attestation-service, auth-service) are provided by the
-[Shade framework](https://github.com/concrete-security/shade). To regenerate the compose from config:
+### Regenerating the compose
 
 ```bash
 shade build -c shade.yml -f docker-compose.app.yml -o docker-compose.yml
 ```
+
+**After regenerating**, re-add `EKM_SHARED_SECRET=${EKM_SHARED_SECRET}` to `nginx-cert-manager` and `attestation-service` environment sections. See `SHADE_MIGRATION_NOTES.md` for the EKM workaround details.
+
+### Reserved framework paths
+
+These paths are handled by Shade and cannot be overridden in `shade.yml`:
+
+| Path | Handler | Description |
+|------|---------|-------------|
+| `/health` | cert-manager | Health check |
+| `/tdx_quote` | attestation-service | TDX quote generation |
+| `/_auth` | auth-service | Auth subrequest |
+| `/debug/ekm` | cert-manager | EKM debugging (dev only) |
 
 ## Environment
 

@@ -76,12 +76,23 @@ All domain types are in `lib/types/`:
 - `docx-redlined.ts` — Track-changes style
 - `batch-export.ts` — CSV and ZIP for batch results
 
+## API routes
+
+| Route | Method | Purpose |
+|-------|--------|---------|
+| `/api/form-token` | POST | Generate HMAC form token (anti-bot) |
+| `/api/billing` | POST | Create Stripe checkout session |
+| `/api/billing/webhook` | POST | Stripe webhook handler |
+| `/api/account/delete` | DELETE | GDPR account deletion |
+| `/api/feedback` | POST | User feedback submission |
+| `/api/example-docs/[id]` | GET | Serve example documents |
+
 ## File locations
 
 | What | Where |
 |------|-------|
 | Route pages | `app/review/`, `app/batch/`, `app/settings/`, `app/confidential-ai/` |
-| API routes | `app/api/billing/`, `app/api/account/delete/`, `app/api/feedback/` |
+| API routes | `app/api/billing/`, `app/api/account/delete/`, `app/api/feedback/`, `app/api/form-token/`, `app/api/example-docs/` |
 | aTLS client | `lib/atlas-client.ts` |
 | Analysis client | `lib/analysis-client.ts` |
 | Stripe integration | `lib/billing/stripe-client.ts`, `app/api/billing/route.ts`, `app/api/billing/webhook/route.ts` |

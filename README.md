@@ -52,6 +52,8 @@ clearcontract/
 - Node.js 22+, pnpm 10.15.1
 - Supabase project (auth + database)
 - Python 3.11+ (for CVM services)
+- Docker with compose support (for CVM local dev)
+- [Shade CLI](https://github.com/concrete-security/shade) v0.1.0 (for CVM infrastructure generation)
 
 ### Frontend
 
@@ -115,9 +117,15 @@ make test-all                # Integration tests against docker-compose stack
 5. Attestation failure disables all upload controls
 6. Attorney disclaimer is always visible
 
-## Deployment
+## Documentation
 
-See [DEPLOYMENT.md](DEPLOYMENT.md) for the full production deployment guide covering CVM deployment on Phala Cloud, policy generation, and Vercel frontend deployment.
+| Document | Audience |
+|----------|----------|
+| [Developer Guide](docs/DEVELOPER_GUIDE.md) | Developers taking over the codebase — architecture, patterns, workflows |
+| [DEPLOYMENT.md](DEPLOYMENT.md) | Operators deploying to production — step-by-step procedures |
+| [frontend/CLAUDE.md](frontend/CLAUDE.md) | AI assistant context for frontend development |
+| [cvm/README.md](cvm/README.md) | CVM architecture and Shade framework reference |
+| [cvm/SHADE_MIGRATION_NOTES.md](cvm/SHADE_MIGRATION_NOTES.md) | Shade framework prerequisites and workarounds |
 
 ## Stack
 

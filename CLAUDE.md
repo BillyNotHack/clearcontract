@@ -23,7 +23,7 @@ clearcontract/
 │   └── docker-compose.yml     # Generated compose (Shade infra + app services)
 ├── monitoring/        # Prometheus + Grafana for vLLM metrics
 ├── scripts/           # Deployment (deploy-cvm.sh, generate-policy.sh) + TDX utilities
-├── docs/              # Architecture diagrams
+├── docs/              # Architecture diagrams + developer guide
 ├── DEPLOYMENT.md      # Full production deployment guide
 └── CLAUDE.md          # This file
 ```
@@ -57,8 +57,12 @@ DEV=false make test-all   # Test in production mode
 ```
 
 CVM infrastructure services (cert-manager, attestation, auth) are provided by the
-[Shade framework](https://github.com/concrete-security/shade). To regenerate the
+[Shade framework](https://github.com/concrete-security/shade) v0.1.0. To regenerate the
 compose from config: `cd cvm && shade build -c shade.yml -f docker-compose.app.yml -o docker-compose.yml`
+
+**Important:** After regenerating, re-add `EKM_SHARED_SECRET=${EKM_SHARED_SECRET}` to
+`nginx-cert-manager` and `attestation-service` in `docker-compose.yml` (Shade v0.1.0 doesn't
+generate this). See `cvm/SHADE_MIGRATION_NOTES.md` for details.
 
 ### Monitoring Stack
 
@@ -135,6 +139,19 @@ These must hold at all times — any change that breaks them is a critical bug:
 4. **Zero retention** — TEE memory cleared after session; batch localStorage strips `originalText`
 5. **Attestation failure blocks uploads** — UI disables all file inputs when attestation fails
 6. **Test mode production guard** — `ATTESTATION_TEST_MODE` checks `NODE_ENV !== "production"` in `lib/test-mode.ts`
+
+## Shade Framework (CVM)
+
+The CVM uses the [Shade framework](https://github.com/concrete-security/shade) to generate infrastructure services. Key concepts:
+
+- **`shade.yml`** is the source of truth for domain, routes, CORS, and auth config
+- **`docker-compose.app.yml`** defines only the app service (vllm)
+- **`docker-compose.yml`** is generated — do NOT edit manually (except EKM workaround)
+- **Reserved paths:** `/health`, `/tdx_quote`, `/_auth`, `/debug/ekm` — framework-managed
+- **Networks:** `proxy` (app services), `attestation` (internal), `auth` (internal)
+- **Install:** `pip install git+https://github.com/concrete-security/shade.git`
+
+See [docs/DEVELOPER_GUIDE.md](docs/DEVELOPER_GUIDE.md) for comprehensive architecture documentation.
 
 ## Workflow
 

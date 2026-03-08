@@ -3,7 +3,7 @@
 # Generates nginx-cert-manager, attestation-service, auth-service automatically.
 # App-specific services (vllm) are in docker-compose.app.yml.
 #
-# Routes verified against cert-manager/nginx_conf/https.conf.
+# Routes match Shade cert-manager's default nginx config.
 # Reserved framework paths: /health, /tdx_quote, /_auth, /debug/ekm
 # NO /push-model or /model-hash routes - those are in clearcontract-model-serving.
 
